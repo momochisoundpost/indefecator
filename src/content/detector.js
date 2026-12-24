@@ -245,6 +245,16 @@
       reasons.push(`priority_host:${normalizeHost(hostname)}`);
     }
 
+    // Explicit data-gate="closed" attribute (e.g. CSS-hidden .site containers)
+    if (
+      doc.documentElement &&
+      typeof doc.documentElement.getAttribute === "function" &&
+      doc.documentElement.getAttribute("data-gate") === "closed"
+    ) {
+      score += 3;
+      reasons.push("data_gate_closed");
+    }
+
     // Dynamic multi-step gates (e.g. opusuncensored.web.app) keep Step 2/3 inside
     // inline <script> strings and only render them after clicking "Unlock everything".
     const scripts = Array.from(doc.scripts || doc.querySelectorAll("script") || []);

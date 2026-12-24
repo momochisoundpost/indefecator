@@ -15,9 +15,9 @@
     try {
       const u = new URL(String(raw), location.href);
       const h = u.hostname.replace(/^(www\.|mobile\.)/i, "").toLowerCase();
-      return h === "x.com" || h === "twitter.com" || h === "t.co";
+      return h === "x.com" || h === "twitter.com" || h === "t.co" || h === "t.me" || h === "telegram.me";
     } catch {
-      return /(?:x\.com|twitter\.com|t\.co)/i.test(String(raw));
+      return /(?:x\.com|twitter\.com|t\.co|t\.me|telegram\.me)/i.test(String(raw));
     }
   };
 

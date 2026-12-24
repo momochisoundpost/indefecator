@@ -50,7 +50,9 @@
         if (!m) return { applied: false, reload: false, links: [] };
         const slug = m[1];
         const detector = globalThis.__INDEFECATOR__?.detector;
-        const handleAnchor = doc.querySelector('a[href*="x.com/"], a[href*="twitter.com/"]');
+        const dialog = doc.querySelector('[role="dialog"]') || doc.querySelector("main") || doc;
+        const handleAnchor = dialog.querySelector('a[href*="x.com/"], a[href*="twitter.com/"]')
+          || doc.querySelector('a[href*="x.com/"], a[href*="twitter.com/"]');
         const handle = (detector && handleAnchor && detector.extractHandleFromUrl(handleAnchor.getAttribute("href"))) || "x";
         const dummyPost = `https://x.com/${handle}/status/1234567890123456789`;
         const key = `firstuser.skill-unlock.${slug}`;
@@ -71,6 +73,42 @@
             { url: dlUrl, label: `Direct download: ${slug}.zip`, source: "fastpath" }
           ]
         };
+      }
+    },
+    {
+      name: "trex-free-ai",
+      match: (u) => u.hostname === "trex-free-ai.vercel.app",
+      run: () => {
+        try {
+          if (localStorage.getItem("trex_followed_trextxxy") !== "1") {
+            localStorage.setItem("trex_followed_trextxxy", "1");
+            return { applied: true, reload: true, links: [] };
+          }
+        } catch {
+          // ignore storage errors
+        }
+        return { applied: false, reload: false, links: [] };
+      }
+    },
+    {
+      name: "hackvault",
+      match: (u) => u.hostname === "hackvault-vercel.vercel.app",
+      run: (_u, doc) => {
+        try {
+          sessionStorage.setItem("hv-follow-opened", "1");
+          localStorage.setItem("hv-follow", "1");
+        } catch {
+          // ignore storage errors
+        }
+        if (doc.documentElement && typeof doc.documentElement.removeAttribute === "function") {
+          doc.documentElement.removeAttribute("data-gate");
+        }
+        try {
+          globalThis.dispatchEvent(new Event("hv-follow-change"));
+        } catch {
+          // ignore in non-browser tests
+        }
+        return { applied: true, reload: false, links: [] };
       }
     },
     {

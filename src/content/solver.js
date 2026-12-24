@@ -7,8 +7,8 @@
   const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
 
   const CONFIRM_BTN_RE =
-    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock)?|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|i(?:'ve|\s+have|\s+already)?\s+follow)/i;
-  const SOCIAL_CLICK_RE = /(?:follow|visit|open\s+(?:post|profile))/i;
+    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock|\s+tools)?|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
+  const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile))/i;
   const SUBMIT_BTN_RE =
     /(?:unlock|verify|continue|get\s+resources|submit|next|download)/i;
 
@@ -156,12 +156,12 @@
     const clickedAnchors = new WeakSet();
     const clickSocialAnchors = () => {
       const socialAnchors = Array.from(
-        doc.querySelectorAll('a[href*="x.com/"], a[href*="twitter.com/"]')
+        doc.querySelectorAll('a[href*="x.com/"], a[href*="twitter.com/"], a[href*="t.me/"], a[href*="telegram.me/"]')
       ).filter((a) => {
         if (clickedAnchors.has(a) || !isElementVisible(a)) return false;
         const href = a.getAttribute("href") || "";
         const text = (a.textContent || "").trim();
-        // Click intent/follow links always; profile links if labeled follow/visit; skip header attribution
+        // Click intent/follow links always; profile/telegram links if labeled follow/visit/join; skip header attribution
         if (/\/intent\//i.test(href)) return true;
         if (/\/status\//i.test(href)) return false;
         return SOCIAL_CLICK_RE.test(text);
@@ -211,6 +211,7 @@
         if (CONFIRM_BTN_RE.test(text) && !/copy|back/i.test(text)) {
           clickedButtons.add(btn);
           btn.click();
+          if (/^follow\b/i.test(text)) simulateTabReturn();
           actions.push(`clicked_confirm:${text.slice(0, 40)}`);
         }
       }
@@ -235,7 +236,8 @@
       setTimeout(sweepVisibleControls, 250);
       setTimeout(sweepVisibleControls, 1100);
       setTimeout(sweepVisibleControls, 2200);
-      setTimeout(() => observer.disconnect(), 6000);
+      setTimeout(sweepVisibleControls, 3200);
+      setTimeout(() => observer.disconnect(), 8000);
     }
 
     return {

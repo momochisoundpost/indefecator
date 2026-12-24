@@ -64,8 +64,9 @@
     const actions = [];
     if (fp.matched) actions.push(`fastpath:${fp.matched}`);
 
-    if (fp.reload && !sessionStorage.getItem(RELOAD_GUARD_KEY)) {
-      sessionStorage.setItem(RELOAD_GUARD_KEY, "1");
+    const reloadKey = `${RELOAD_GUARD_KEY}:${location.pathname}`;
+    if (fp.reload && !sessionStorage.getItem(reloadKey)) {
+      sessionStorage.setItem(reloadKey, "1");
       state.swept = true;
       state.autoSwept = isAuto;
       state.links = mergedLinks;

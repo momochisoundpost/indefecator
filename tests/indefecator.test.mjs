@@ -336,3 +336,72 @@ test("solver strips href during synthetic click on x.com/intent/retweet so tab c
   );
   assert.equal(rtAnchor.getAttribute("target"), "_blank");
 });
+
+test("solver clicks 'Follow @handle on X' button (trex-free-ai pattern)", () => {
+  const followBtn = makeElement({ tagName: "BUTTON", text: "Follow @Trextxxy on X" });
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel === "button") return [followBtn];
+      return [];
+    }
+  };
+  const res = solver.solveGates(doc, { exactStatusUrl: null, handles: ["Trextxxy"] });
+  assert.equal(followBtn.clicked, true);
+  assert.ok(res.actions.some((a) => a.startsWith("clicked_confirm:Follow @Trextxxy on X")));
+});
+
+test("solver strips href on t.me Telegram join links so they cannot navigate away", () => {
+  let hrefDuringClick = "NOT_CLICKED";
+  const tgAnchor = makeElement({
+    tagName: "A",
+    id: "tg",
+    href: "https://t.me/ExtoraAi",
+    attrs: { target: "_blank" },
+    text: "Join Telegram"
+  });
+  tgAnchor.click = function () {
+    hrefDuringClick = this.getAttribute("href");
+    this.clicked = true;
+  };
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel.includes("t.me/")) return [tgAnchor];
+      return [];
+    }
+  };
+  solver.solveGates(doc, { exactStatusUrl: null, handles: ["Extin_69"] });
+  assert.equal(tgAnchor.clicked, true);
+  assert.equal(hrefDuringClick, null);
+  assert.equal(tgAnchor.getAttribute("href"), "https://t.me/ExtoraAi");
+});
+
+test("detector and fastpath handle hackvault data-gate='closed' and 'Yes, I followed'", () => {
+  const docEl = makeElement({ tagName: "HTML", attrs: { "data-gate": "closed" } });
+  const followLink = makeElement({ tagName: "A", href: "https://x.com/beingsalluu", text: "Follow @beingsalluu on X" });
+  const confirmBtn = makeElement({ tagName: "BUTTON", text: "Yes, I followed" });
+  const doc = {
+    documentElement: docEl,
+    body: { innerText: "Follow, confirm, and you are in. Yes, I followed", textContent: "Follow, confirm, and you are in. Yes, I followed" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel === "a[href]") return [followLink];
+      if (sel === "button") return [confirmBtn];
+      return [];
+    }
+  };
+
+  const res = detector.analyzeDocument(doc, "https://hackvault-vercel.vercel.app/");
+  assert.equal(res.level, "high");
+  assert.ok(res.reasons.includes("data_gate_closed"));
+
+  const fp = fastpaths.runFastPaths(doc, "https://hackvault-vercel.vercel.app/");
+  assert.equal(fp.matched, "hackvault");
+  assert.equal(docEl.getAttribute("data-gate"), null);
+
+  solver.solveGates(doc, res);
+  assert.equal(confirmBtn.clicked, true);
+});
