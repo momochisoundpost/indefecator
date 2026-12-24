@@ -412,3 +412,32 @@ test("fastpaths handles zeshflow.com/mapkit and exposes /api/drops", () => {
   assert.equal(res.applied, true);
   assert.equal(res.links[0].url, "https://zeshflow.com/api/drops");
 });
+
+test("detector and solver handle netlify.app bare @handle follow link inside 'Follow @innopro_ on X'", () => {
+  const followAnchor = makeElement({
+    tagName: "A",
+    id: "username",
+    href: "https://x.com/innopro_",
+    attrs: { target: "_blank", class: "username" },
+    text: "@innopro_"
+  });
+  followAnchor.parentElement = { textContent: "Almost there! Follow @innopro_ on X to support this project." };
+  let hrefDuringClick = "NOT_CLICKED";
+  followAnchor.click = function () {
+    hrefDuringClick = this.getAttribute("href");
+    this.clicked = true;
+  };
+
+  const doc = makeDoc({
+    links: [followAnchor],
+    inputs: [makeElement({ tagName: "INPUT", attrs: { type: "url", id: "postLink", placeholder: "https://x.com/username/status/..." } })],
+    bodyText: "Unlock the Free Student Program. Follow @innopro_ on X"
+  });
+  const res = detector.analyzeDocument(doc, "https://innopro-free-students-program.netlify.app/");
+  assert.equal(res.level, "high");
+  assert.ok(res.reasons.some((r) => r.startsWith("priority_host:")));
+
+  solver.solveGates(doc, res);
+  assert.equal(followAnchor.clicked, true);
+  assert.equal(hrefDuringClick, null);
+});

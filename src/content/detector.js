@@ -20,6 +20,7 @@
     ".deed.page",
     ".pages.dev",
     ".vercel.app",
+    ".netlify.app",
     ".surge.sh",
     ".web.app"
   ];
@@ -220,7 +221,7 @@
 
     // Check hidden containers holding non-social destination links
     const hiddenNodes = Array.from(
-      doc.querySelectorAll('[hidden], .hidden, .step, .tools, [style*="display:none"], [style*="display: none"], #watch, #dest, #s2, #s3, #step2, #step3')
+      doc.querySelectorAll('[hidden], .hidden, .step, .tools, .hub-button, [style*="display:none"], [style*="display: none"], #watch, #dest, #s2, #s3, #step2, #step3')
     );
     for (const node of hiddenNodes) {
       if (!isHiddenElement(node)) continue;

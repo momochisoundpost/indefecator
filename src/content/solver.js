@@ -164,7 +164,10 @@
         // Click intent/follow links always; profile/telegram links if labeled follow/visit/join; skip header attribution
         if (/\/intent\//i.test(href)) return true;
         if (/\/status\//i.test(href)) return false;
-        return SOCIAL_CLICK_RE.test(text);
+        if (SOCIAL_CLICK_RE.test(text)) return true;
+        // Also catch bare "@handle" links inside a "Follow @handle on X" paragraph
+        const parentText = (a.parentElement && (a.parentElement.textContent || "")) || "";
+        return /^@[A-Za-z0-9_]{1,15}$/.test(text) && SOCIAL_CLICK_RE.test(parentText);
       });
 
       for (const a of socialAnchors) {

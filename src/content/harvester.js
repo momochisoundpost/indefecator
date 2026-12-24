@@ -71,7 +71,7 @@
 
     // 1. Scan hidden DOM containers for external destination links
     const candidates = Array.from(
-      doc.querySelectorAll('[hidden], .hidden, .step, .tools, [style*="display:none"], [style*="display: none"], #watch, #s2, #s3, #step2, #step3, #dest')
+      doc.querySelectorAll('[hidden], .hidden, .step, .tools, .hub-button, [style*="display:none"], [style*="display: none"], #watch, #s2, #s3, #step2, #step3, #dest')
     );
     for (const node of candidates) {
       if (!isNodeHidden(node)) continue;
@@ -95,14 +95,18 @@
         const cls = (typeof node.getAttribute === "function" ? (node.getAttribute("class") || "") : "").toLowerCase();
         if (
           id === "s2" || id === "s3" || id === "step3" || id === "watch" || id === "dest" ||
-          id.includes("unlock") || cls.includes("tools") || (cls.includes("step") && cls.includes("hidden"))
+          id.includes("unlock") || cls.includes("tools") || cls.includes("hub-button") ||
+          (cls.includes("step") && cls.includes("hidden"))
         ) {
           if (typeof node.removeAttribute === "function") node.removeAttribute("hidden");
           if (node.classList && typeof node.classList.remove === "function") {
             node.classList.remove("hidden", "d-none", "is-hidden");
           }
+          if (cls.includes("hub-button") && node.classList && typeof node.classList.add === "function") {
+            node.classList.add("show");
+          }
           if (node.style && node.style.display === "none") node.style.display = "";
-          unhidden.push(id || node.tagName.toLowerCase());
+          unhidden.push(id || cls.split(/\s+/)[0] || node.tagName.toLowerCase());
         }
       }
     }
