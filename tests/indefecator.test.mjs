@@ -309,3 +309,30 @@ test("hardening: banner attaches closed Shadow DOM with no id or class on host",
   assert.equal(src.includes('attachShadow({ mode: "closed" })'), true);
   assert.equal(src.includes("indefecator-banner-host"), false);
 });
+
+test("solver strips href during synthetic click on x.com/intent/retweet so tab can never navigate", () => {
+  let hrefDuringClick = "NOT_CLICKED";
+  const rtAnchor = makeElement({
+    tagName: "A",
+    id: "rt",
+    href: "https://x.com/intent/retweet?tweet_id=1234567890",
+    attrs: { target: "_blank" },
+    text: "1. Repost the post"
+  });
+  rtAnchor.click = function () {
+    hrefDuringClick = this.getAttribute("href");
+    this.clicked = true;
+  };
+
+  const doc = makeDoc({ links: [rtAnchor] });
+  solver.solveGates(doc, { exactStatusUrl: null, handles: ["JoachimDan87142"] });
+
+  assert.equal(rtAnchor.clicked, true);
+  assert.equal(hrefDuringClick, null, "href must be stripped during click so browser cannot navigate to X");
+  assert.equal(
+    rtAnchor.getAttribute("href"),
+    "https://x.com/intent/retweet?tweet_id=1234567890",
+    "href should be restored after synthetic click"
+  );
+  assert.equal(rtAnchor.getAttribute("target"), "_blank");
+});

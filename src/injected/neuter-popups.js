@@ -50,6 +50,16 @@
     }
   });
 
+  globalThis.addEventListener("click", (event) => {
+    if (Date.now() >= suppressUntil) return;
+    const target = event.target && typeof event.target.closest === "function"
+      ? event.target.closest("a[href]")
+      : null;
+    if (target && isSocialUrl(target.getAttribute("href") || target.href)) {
+      event.preventDefault();
+    }
+  }, true);
+
   if (typeof origOpen === "function") {
     const wrappedOpen = function open(url, target, features) {
       if (Date.now() < suppressUntil && isSocialUrl(url)) {

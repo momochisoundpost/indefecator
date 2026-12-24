@@ -83,16 +83,24 @@
 
   function clickSocialLinkWithoutNavigating(anchor) {
     const origTarget = anchor.getAttribute("target");
+    const origHref = anchor.getAttribute("href");
     if (origTarget) anchor.removeAttribute("target");
+    // Strip href during the synthetic click so the browser literally cannot
+    // navigate the current tab or spawn an X repost/follow intent popup.
+    if (origHref !== null) anchor.removeAttribute("href");
 
     const preventNav = (e) => {
       e.preventDefault();
     };
-    anchor.addEventListener("click", preventNav, { once: true });
+    const win = typeof globalThis.addEventListener === "function" ? globalThis : null;
+    if (win) win.addEventListener("click", preventNav, { capture: true, once: true });
+    anchor.addEventListener("click", preventNav, { capture: true, once: true });
     try {
       anchor.click();
     } finally {
-      anchor.removeEventListener("click", preventNav);
+      if (win) win.removeEventListener("click", preventNav, { capture: true });
+      anchor.removeEventListener("click", preventNav, { capture: true });
+      if (origHref !== null) anchor.setAttribute("href", origHref);
       if (origTarget) anchor.setAttribute("target", origTarget);
     }
   }
