@@ -25,6 +25,8 @@ None of these sites verify anything with X's API:
 - **Algorithmic farming:** Under X's open-sourced recommendation algorithm, **Share → Copy Link**, **profile visits**, and **follows** carry strong positive ranking weights compared to passive impressions — pushing engagement-bait threads into wider "For You" feeds and inflating creator ad-revenue payouts.
 - **Client-side theater:** In practice, these gates are just regex checks on pasted URLs, `localStorage` flags, CSS `.hidden` / `[hidden]` elements holding public URLs, or `blur` / `visibilitychange` / `focus` tab-return traps.
 
+> **A note to X engagement-farming LARPers:** Creator payout money made by exploiting users and gaming the algorithm with fake "follow & copy link" gates is unethical — straight-up haram. Feeding off deceptive engagement traps erodes moral integrity and keeps the vicious cycle of slop spinning. Build something genuinely useful instead.
+
 ## How Indefecator Works
 
 Indefecator runs 100% locally in your browser with zero telemetry, zero remote lists, and zero framework bloat:
