@@ -71,6 +71,16 @@ Regenerate icons (`icons/icon16.png`, `icon48.png`, `icon128.png`) from the 4×4
 node scripts/generate-icons.mjs
 ```
 
+## Report a Site / Bypass Failure
+
+Found a new throwaway drop site that slipped past Indefecator — or one that somehow managed to bolt on an "anti-adblocker" / anti-bypass script (highly unlikely given it's almost always vibecoded slop, but miracles happen)?
+
+**[Open an issue](https://github.com/momochisoundpost/indefecator/issues/new)** and drop:
+- The site URL (e.g. `*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.web.app`, `*.surge.sh`, etc.)
+- Which step stalled or what message it showed (e.g. "not their post", disabled unlock button, anti-bypass nag)
+
+We'll dissect the gate and patch the generic engine or fast-path so it stays broken for good.
+
 ---
 
 *Powered by The Burger King Paper Crown™ with patented proprietary KTNBOTP ("Can I have a glass of water?") technology.*
