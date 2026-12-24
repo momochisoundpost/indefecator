@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Indefecator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header id="host" class="host">—</header>
+
+  <main class="main">
+    <button id="powerBtn" class="power-btn on" type="button" aria-pressed="true" title="Click to disable Indefecator on this site">
+      <svg class="power-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M50 14V44" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M30 27.5C20.5 34 15 44.5 15 56C15 74.8 30.7 90 50 90C69.3 90 85 74.8 85 56C85 44.5 79.5 34 70 27.5" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </main>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="label">Bypassed on this page</div>
+      <div id="statPage" class="value">0</div>
+    </div>
+    <div class="stat">
+      <div class="label">Gate score</div>
+      <div id="statScore" class="value">—</div>
+    </div>
+    <div class="stat">
+      <div class="label">Swept since install</div>
+      <div id="statTotal" class="value">0</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <span class="toolbar-status" id="toolbarStatus"></span>
+    <div class="toolbar-actions">
+      <button id="sweepIconBtn" class="icon-btn" type="button" title="Sweep this page now" aria-label="Sweep this page now">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+      <button id="linksToggleBtn" class="icon-btn" type="button" title="Show extracted links" aria-label="Show extracted links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <line x1="7" y1="9" x2="17" y2="9"/>
+          <line x1="7" y1="13" x2="17" y2="13"/>
+          <line x1="7" y1="17" x2="13" y2="17"/>
+        </svg>
+      </button>
+      <button id="aboutBtn" class="icon-btn" type="button" title="About Indefecator" aria-label="About Indefecator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="10" x2="12" y2="16"/>
+          <circle cx="12" cy="7" r="0.8" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <section id="moreDrawer" class="drawer" hidden>
+    <button id="sweepBtn" class="action-btn" type="button">Sweep this page now</button>
+
+    <div id="linksSection" class="links-wrap" hidden>
+      <div class="drawer-label">Extracted links</div>
+      <ul id="linksList"></ul>
+    </div>
+
+    <div class="site-meta">
+      <span>Bypassed on this site</span>
+      <span id="statSite">0</span>
+    </div>
+
+    <div class="credit">Burger King Paper Crown · KTNBOTP</div>
+  </section>
+
+  <footer class="footer">
+    <button id="moreBtn" class="foot-btn" type="button" aria-expanded="false">
+      <span id="moreText">More</span>
+      <svg id="moreChevron" class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6l4 4 4-4"/>
+      </svg>
+    </button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

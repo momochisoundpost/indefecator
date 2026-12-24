@@ -1,0 +1,248 @@
+/* Indefecator — Stage 2: Tabless Gate Solver
+ * Synthesizes valid X status URLs from page hints, triggers React-safe input
+ * fills, suppresses X/Twitter anchor navigation while running click handlers,
+ * and watches briefly for delayed confirm/unlock buttons.
+ */
+(() => {
+  const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
+
+  const CONFIRM_BTN_RE =
+    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock)?|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|i(?:'ve|\s+have|\s+already)?\s+follow)/i;
+  const SOCIAL_CLICK_RE = /(?:follow|visit|open\s+(?:post|profile))/i;
+  const SUBMIT_BTN_RE =
+    /(?:unlock|verify|continue|get\s+resources|submit|next|download)/i;
+
+  function buildSyntheticStatusUrl(analysis) {
+    if (analysis && analysis.exactStatusUrl) return analysis.exactStatusUrl;
+    const handle = (analysis && analysis.handles && analysis.handles[0]) || "x";
+    return `https://x.com/${handle}/status/${DEFAULT_FAKE_STATUS_ID}`;
+  }
+
+  function setNativeInputValue(input, value) {
+    const proto = globalThis.HTMLInputElement && globalThis.HTMLInputElement.prototype;
+    const setter = proto && Object.getOwnPropertyDescriptor(proto, "value")?.set;
+    if (setter) {
+      setter.call(input, value);
+    } else {
+      input.value = value;
+    }
+    if (typeof Event === "function" && typeof input.dispatchEvent === "function") {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  function isElementVisible(el) {
+    if (!el || el.hidden) return false;
+    if (typeof el.hasAttribute === "function" && el.hasAttribute("hidden")) return false;
+    if (el.disabled) return false;
+    if (typeof globalThis.getComputedStyle === "function" && typeof Element !== "undefined" && el instanceof Element) {
+      const cs = globalThis.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") return false;
+    }
+    return true;
+  }
+
+  function requestPopupSuppression(ms = 4000) {
+    try {
+      globalThis.postMessage({ __indefecator: "suppress-popups", ms }, "*");
+    } catch {
+      // Ignore in non-browser test environments.
+    }
+  }
+
+  function simulateTabReturn() {
+    try {
+      globalThis.postMessage({ __indefecator: "simulate-tab-return" }, "*");
+      if (typeof Event === "function" && typeof globalThis.dispatchEvent === "function") {
+        globalThis.dispatchEvent(new Event("blur"));
+      }
+      if (typeof Event === "function" && typeof document !== "undefined" && typeof document.dispatchEvent === "function") {
+        document.dispatchEvent(new Event("visibilitychange"));
+      }
+      setTimeout(() => {
+        try {
+          if (typeof Event === "function" && typeof document !== "undefined" && typeof document.dispatchEvent === "function") {
+            document.dispatchEvent(new Event("visibilitychange"));
+          }
+          if (typeof Event === "function" && typeof globalThis.dispatchEvent === "function") {
+            globalThis.dispatchEvent(new Event("focus"));
+          }
+        } catch {
+          // ignore
+        }
+      }, 180);
+    } catch {
+      // ignore in non-browser test environments
+    }
+  }
+
+  function clickSocialLinkWithoutNavigating(anchor) {
+    const origTarget = anchor.getAttribute("target");
+    if (origTarget) anchor.removeAttribute("target");
+
+    const preventNav = (e) => {
+      e.preventDefault();
+    };
+    anchor.addEventListener("click", preventNav, { once: true });
+    try {
+      anchor.click();
+    } finally {
+      anchor.removeEventListener("click", preventNav);
+      if (origTarget) anchor.setAttribute("target", origTarget);
+    }
+  }
+
+  function findGateInputs(doc) {
+    const inputs = Array.from(
+      doc.querySelectorAll('input[type="url"], input[inputmode="url"], input[type="text"], input:not([type])')
+    );
+    return inputs.filter((inp) => {
+      if (!isElementVisible(inp)) return false;
+      const meta = [
+        inp.getAttribute("placeholder") || "",
+        inp.getAttribute("aria-label") || "",
+        inp.getAttribute("name") || "",
+        inp.getAttribute("id") || "",
+        inp.getAttribute("inputmode") || ""
+      ].join(" ");
+      return /(?:x\.com|twitter\.com|status|postlink|unlock-link|post\s+link|paste|url|^gi$)/i.test(meta);
+    });
+  }
+
+  function submitAroundInput(input, doc) {
+    const form = input.closest && input.closest("form");
+    if (form) {
+      const btn = form.querySelector('button[type="submit"], input[type="submit"], button');
+      if (btn && isElementVisible(btn)) {
+        btn.click();
+        return true;
+      }
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+        return true;
+      }
+    }
+    // Look in the enclosing section/card for a matching submit/verify button
+    const container = input.closest && input.closest("section, [role='dialog'], .card, main") || doc;
+    const btns = Array.from(container.querySelectorAll("button"));
+    for (const btn of btns) {
+      if (!isElementVisible(btn)) continue;
+      if (SUBMIT_BTN_RE.test((btn.textContent || "").trim())) {
+        btn.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function solveGates(doc, analysis) {
+    const actions = [];
+    const syntheticUrl = buildSyntheticStatusUrl(analysis);
+    requestPopupSuppression(4500);
+
+    const clickedAnchors = new WeakSet();
+    const clickSocialAnchors = () => {
+      const socialAnchors = Array.from(
+        doc.querySelectorAll('a[href*="x.com/"], a[href*="twitter.com/"]')
+      ).filter((a) => {
+        if (clickedAnchors.has(a) || !isElementVisible(a)) return false;
+        const href = a.getAttribute("href") || "";
+        const text = (a.textContent || "").trim();
+        // Click intent/follow links always; profile links if labeled follow/visit; skip header attribution
+        if (/\/intent\//i.test(href)) return true;
+        if (/\/status\//i.test(href)) return false;
+        return SOCIAL_CLICK_RE.test(text);
+      });
+
+      for (const a of socialAnchors) {
+        clickedAnchors.add(a);
+        clickSocialLinkWithoutNavigating(a);
+        simulateTabReturn();
+        actions.push(`clicked_follow:${a.getAttribute("href")}`);
+      }
+    };
+
+    // 1. Click X/Twitter follow/visit links without navigating or spawning tabs
+    clickSocialAnchors();
+
+    // 2. Fill status-URL inputs with synthetic (or exact placeholder) URL and submit
+    const gateInputs = findGateInputs(doc);
+    for (const inp of gateInputs) {
+      setNativeInputValue(inp, syntheticUrl);
+      actions.push(`filled_input:${syntheticUrl}`);
+      if (submitAroundInput(inp, doc)) {
+        actions.push("submitted_form");
+      }
+    }
+
+    // 3. Watch briefly for dynamic multi-step gates (opusuncensored, lee-astra-free, etc.)
+    const clickedButtons = new WeakSet();
+    let scheduled = false;
+    const sweepVisibleControls = () => {
+      scheduled = false;
+      clickSocialAnchors();
+
+      const lateInputs = findGateInputs(doc);
+      for (const inp of lateInputs) {
+        if (!inp.value) {
+          setNativeInputValue(inp, syntheticUrl);
+          actions.push(`filled_late_input:${syntheticUrl}`);
+          submitAroundInput(inp, doc);
+        }
+      }
+
+      const btns = Array.from(doc.querySelectorAll("button"));
+      for (const btn of btns) {
+        if (clickedButtons.has(btn) || !isElementVisible(btn)) continue;
+        const text = (btn.textContent || "").trim();
+        if (CONFIRM_BTN_RE.test(text) && !/copy|back/i.test(text)) {
+          clickedButtons.add(btn);
+          btn.click();
+          actions.push(`clicked_confirm:${text.slice(0, 40)}`);
+        }
+      }
+    };
+
+    // Run an immediate pass for Step 1 CTAs like "Unlock everything"
+    sweepVisibleControls();
+
+    // Immediate pass + delayed observation (for ~1s reveal gates and dynamic multi-step wizards)
+    if (typeof globalThis.MutationObserver === "function" && doc.body) {
+      const observer = new MutationObserver(() => {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(sweepVisibleControls, 40);
+      });
+      observer.observe(doc.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden", "disabled", "style", "class"]
+      });
+      setTimeout(sweepVisibleControls, 250);
+      setTimeout(sweepVisibleControls, 1100);
+      setTimeout(sweepVisibleControls, 2200);
+      setTimeout(() => observer.disconnect(), 6000);
+    }
+
+    return {
+      syntheticUrl,
+      actions
+    };
+  }
+
+  const api = {
+    buildSyntheticStatusUrl,
+    setNativeInputValue,
+    simulateTabReturn,
+    solveGates
+  };
+
+  globalThis.__INDEFECATOR__ = globalThis.__INDEFECATOR__ || {};
+  globalThis.__INDEFECATOR__.solver = api;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})();

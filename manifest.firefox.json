@@ -1,0 +1,93 @@
+{
+  "manifest_version": 3,
+  "name": "Indefecator",
+  "version": "0.1.0",
+  "description": "Clean and bypass X/Twitter engagement-bait 'copy tweet link / follow' unlock gates without opening X.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "indefecator@local.dev",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ]
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Indefecator",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "*://*.x.com/*",
+        "*://x.com/*",
+        "*://*.twitter.com/*",
+        "*://twitter.com/*",
+        "*://*.google.com/*",
+        "*://github.com/*",
+        "*://*.github.com/*"
+      ],
+      "js": [
+        "src/content/detector.js",
+        "src/content/harvester.js",
+        "src/content/solver.js",
+        "src/content/fastpaths.js",
+        "src/content/banner.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "*://*.x.com/*",
+        "*://x.com/*",
+        "*://*.twitter.com/*",
+        "*://twitter.com/*",
+        "*://*.google.com/*",
+        "*://github.com/*",
+        "*://*.github.com/*"
+      ],
+      "js": [
+        "src/injected/neuter-popups.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/injected/neuter-popups.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}

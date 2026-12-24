@@ -1,0 +1,259 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const detector = require("../src/content/detector.js");
+const harvester = require("../src/content/harvester.js");
+const solver = require("../src/content/solver.js");
+const fastpaths = require("../src/content/fastpaths.js");
+
+function makeElement({ tagName = "DIV", id = "", attrs = {}, hidden = false, text = "", href = "", children = [], style = {} } = {}) {
+  const allAttrs = { ...attrs };
+  if (href) allAttrs.href = href;
+  if (hidden) allAttrs.hidden = "";
+  const el = {
+    tagName: tagName.toUpperCase(),
+    id,
+    hidden,
+    textContent: text,
+    innerText: text,
+    href,
+    value: "",
+    style: { ...style },
+    children,
+    clicked: false,
+    removedAttrs: [],
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(allAttrs, name) ? allAttrs[name] : null;
+    },
+    hasAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(allAttrs, name);
+    },
+    setAttribute(name, val) {
+      allAttrs[name] = val;
+    },
+    removeAttribute(name) {
+      delete allAttrs[name];
+      if (name === "hidden") this.hidden = false;
+      this.removedAttrs.push(name);
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    click() {
+      this.clicked = true;
+    },
+    querySelectorAll(sel) {
+      if (sel === "a[href]") return children.filter((c) => c.tagName === "A" && c.getAttribute("href"));
+      return [];
+    }
+  };
+  return el;
+}
+
+function makeDoc({ links = [], inputs = [], hiddenNodes = [], scripts = [], bodyText = "" } = {}) {
+  return {
+    body: { innerText: bodyText, textContent: bodyText },
+    scripts,
+    querySelectorAll(selector) {
+      if (selector === "a[href]") return links;
+      if (selector.includes('input[type="url"]')) return inputs;
+      if (selector.includes("[hidden]")) return hiddenNodes;
+      if (selector === "script") return scripts;
+      if (selector.includes('a[href*="x.com/"]')) {
+        return links.filter((l) => /x\.com|twitter\.com/.test(l.getAttribute("href") || ""));
+      }
+      if (selector === "button") return [];
+      return [];
+    }
+  };
+}
+
+test("detector excludes native sites (x.com, twitter.com, github.com)", () => {
+  const doc = makeDoc({
+    links: [makeElement({ tagName: "A", href: "https://x.com/intent/follow?screen_name=foo" })]
+  });
+  assert.equal(detector.analyzeDocument(doc, "https://x.com/home").excluded, true);
+  assert.equal(detector.analyzeDocument(doc, "https://twitter.com/home").excluded, true);
+  assert.equal(detector.analyzeDocument(doc, "https://github.com/user/repo").excluded, true);
+});
+
+test("detector stays dormant on ordinary site with a single social link", () => {
+  const doc = makeDoc({
+    links: [makeElement({ tagName: "A", href: "https://x.com/myblog", text: "Twitter" })],
+    bodyText: "Welcome to my engineering blog about compilers and databases."
+  });
+  const res = detector.analyzeDocument(doc, "https://example-blog.dev/posts/intro");
+  assert.equal(res.excluded, false);
+  assert.equal(res.level, "none");
+  assert.equal(res.score, 0);
+});
+
+test("detector catches lee-gemini-pro.deed.page at high confidence", () => {
+  const dest = makeElement({ tagName: "A", id: "dest", href: "https://gemini.google/students/", text: "open gemini for students" });
+  const doc = makeDoc({
+    links: [makeElement({ tagName: "A", href: "https://x.com/intent/follow?screen_name=xleeking", text: "follow @xleeking" })],
+    inputs: [makeElement({ tagName: "INPUT", attrs: { type: "url", id: "post", placeholder: "https://x.com/xleeking/status/..." } })],
+    hiddenNodes: [makeElement({ tagName: "SECTION", id: "s3", hidden: true, children: [dest] })],
+    bodyText: "paste a post link first. follow @xleeking to unlock"
+  });
+  const res = detector.analyzeDocument(doc, "https://lee-gemini-pro.deed.page/");
+  assert.equal(res.level, "high");
+  assert.ok(res.score >= 8, `expected score >= 8, got ${res.score}`);
+  assert.deepEqual(res.handles, ["xleeking"]);
+});
+
+test("detector extracts exact status URL from music-vault placeholder", () => {
+  const doc = makeDoc({
+    links: [
+      makeElement({ tagName: "A", href: "https://x.com/itsawful911", text: "Follow" }),
+      makeElement({ tagName: "A", href: "https://x.com/kawaidgaf", text: "Follow" })
+    ],
+    inputs: [
+      makeElement({
+        tagName: "INPUT",
+        attrs: { type: "url", placeholder: "https://x.com/itsawful911/status/2135007848027541666" }
+      })
+    ],
+    bodyText: "Step 1: Follow @itsawful911 + @kawaidgaf on X first. Unlock Hi-Fi Vault"
+  });
+  const res = detector.analyzeDocument(doc, "https://music-vault.surge.sh/");
+  assert.equal(res.level, "high");
+  assert.equal(res.exactStatusUrl, "https://x.com/itsawful911/status/2135007848027541666");
+  assert.equal(solver.buildSyntheticStatusUrl(res), "https://x.com/itsawful911/status/2135007848027541666");
+});
+
+test("harvester finds hidden payload links and unhides #s2/#s3", () => {
+  const dest = makeElement({ tagName: "A", id: "dest", href: "https://arena.ai/text/battle", text: "Open Free AI Hub" });
+  const hiddenS2 = makeElement({ tagName: "DIV", id: "s2", hidden: true, children: [dest] });
+  const doc = makeDoc({ hiddenNodes: [hiddenS2] });
+
+  const out = harvester.harvestHiddenPayloads(doc, "https://lee-astra-free.web.app/", { unhide: true });
+  assert.equal(out.links.length, 1);
+  assert.equal(out.links[0].url, "https://arena.ai/text/battle");
+  assert.equal(hiddenS2.hidden, false);
+  assert.deepEqual(out.unhidden, ["s2"]);
+});
+
+test("harvester extracts destination URLs from inline scripts and ignores social/font noise", () => {
+  const doc = makeDoc({
+    scripts: [
+      {
+        src: "",
+        textContent: `
+          const follow = "https://x.com/Extin_69";
+          const tg = "https://t.me/ExtoraAi";
+          const font = "https://fonts.googleapis.com/css2?family=Archivo";
+          const unlock = "https://pamelys.example/tool";
+        `
+      }
+    ]
+  });
+  const out = harvester.harvestHiddenPayloads(doc, "https://freedom-from-porn.vercel.app/");
+  assert.equal(out.links.length, 1);
+  assert.equal(out.links[0].url, "https://pamelys.example/tool");
+});
+
+test("solver synthesizes handle status URL when no exact status URL exists", () => {
+  const url = solver.buildSyntheticStatusUrl({ exactStatusUrl: null, handles: ["lucienapps"] });
+  assert.equal(url, "https://x.com/lucienapps/status/1234567890123456789");
+});
+
+test("solver clicks follow anchor without leaving target attribute and fills input", () => {
+  const follow = makeElement({
+    tagName: "A",
+    href: "https://x.com/intent/follow?screen_name=xleeking",
+    attrs: { target: "_blank" },
+    text: "Follow"
+  });
+  const input = makeElement({
+    tagName: "INPUT",
+    attrs: { type: "url", placeholder: "https://x.com/xleeking/status/..." }
+  });
+  const doc = makeDoc({ links: [follow], inputs: [input] });
+  const res = solver.solveGates(doc, { exactStatusUrl: null, handles: ["xleeking"] });
+  assert.equal(follow.clicked, true);
+  assert.equal(input.value, "https://x.com/xleeking/status/1234567890123456789");
+  assert.equal(res.syntheticUrl, "https://x.com/xleeking/status/1234567890123456789");
+});
+
+test("detector catches dynamic inline-script multi-step gate (opusuncensored.web.app/claude)", () => {
+  const doc = makeDoc({
+    links: [makeElement({ tagName: "A", href: "https://x.com/0xLooopy", text: "by 0xLooopy" })],
+    scripts: [
+      {
+        src: "",
+        textContent: `
+          const post = "https://x.com/0xLooopy/status/2135855938288632126";
+          const follow = "https://x.com/intent/follow?screen_name=0xLooopy";
+          const step2 = "Copy the post link";
+          const step3 = "I followed, unlock";
+        `
+      }
+    ],
+    bodyText: "What do you want uncensored? Unlock everything"
+  });
+  const res = detector.analyzeDocument(doc, "https://opusuncensored.web.app/claude");
+  assert.equal(res.level, "high");
+  assert.ok(res.score >= 6, `expected score >= 6, got ${res.score}`);
+  assert.equal(res.exactStatusUrl, "https://x.com/0xLooopy/status/2135855938288632126");
+  assert.ok(res.handles.includes("0xLooopy"));
+});
+
+test("solver clicks 'Unlock everything' and ignores attribution header link", () => {
+  const attribution = makeElement({ tagName: "A", href: "https://x.com/0xLooopy", text: "by 0xLooopy" });
+  const unlockBtn = makeElement({ tagName: "BUTTON", id: "pa", text: "Unlock everything" });
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel.includes('a[href*="x.com/"]')) return [attribution];
+      if (sel === "button") return [unlockBtn];
+      return [];
+    }
+  };
+  const res = solver.solveGates(doc, { exactStatusUrl: "https://x.com/0xLooopy/status/2135855938288632126", handles: ["0xLooopy"] });
+  assert.equal(attribution.clicked, false);
+  assert.equal(unlockBtn.clicked, true);
+  assert.ok(res.actions.some((a) => a.startsWith("clicked_confirm:Unlock everything")));
+});
+
+test("detector gives priority boost to deed.page and detects .hidden class payloads", () => {
+  const toolLink = makeElement({ tagName: "A", href: "https://example-ai-tool.com/gen", text: "Tool 1" });
+  const badgeLink = makeElement({ tagName: "A", href: "https://deed.page/abuse?site=freee-ai-images", text: "Report" });
+  const step3 = makeElement({
+    tagName: "DIV",
+    id: "step3",
+    attrs: { class: "step hidden" },
+    children: [toolLink]
+  });
+  const doc = makeDoc({
+    links: [
+      makeElement({ tagName: "A", href: "https://x.com/young_crypton", text: "Follow @young_crypton" }),
+      badgeLink
+    ],
+    inputs: [makeElement({ tagName: "INPUT", attrs: { type: "url", id: "postLink", placeholder: "https://x.com/young_crypton/status/..." } })],
+    hiddenNodes: [step3],
+    bodyText: "Follow the account, then come back here. The button will activate automatically."
+  });
+  const res = detector.analyzeDocument(doc, "https://freee-ai-images.deed.page/");
+  assert.equal(res.level, "high");
+  assert.ok(res.reasons.some((r) => r.startsWith("priority_host:")));
+  assert.equal(res.hiddenDestLinks, 1);
+
+  const harvested = harvester.harvestHiddenPayloads(doc, "https://freee-ai-images.deed.page/", { unhide: true });
+  assert.equal(harvested.links.length, 1);
+  assert.equal(harvested.links[0].url, "https://example-ai-tool.com/gen");
+  assert.deepEqual(harvested.unhidden, ["step3"]);
+});
+
+test("fastpaths exposes all 9 direct ZIP downloads on itsmarinasid.pages.dev", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://itsmarinasid.pages.dev/");
+  assert.equal(res.matched, "itsmarinasid-playbook");
+  assert.equal(res.applied, true);
+  assert.equal(res.links.length, 9);
+  assert.equal(
+    res.links[0].url,
+    "https://itsmarinasid.pages.dev/resources/astra-animation-playbook/downloads/astra-animation-playbook.zip"
+  );
+});

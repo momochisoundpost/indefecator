@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>About Indefecator</title>
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img class="logo" src="../../icons/icon128.png" alt="Indefecator crown icon" width="56" height="56">
+      <div>
+        <h1>Indefecator <span class="ver">v0.1.0</span></h1>
+        <p class="sub">
+          Open-source janitor for X/Twitter engagement-bait "free drop" gates.<br>
+          Powered by The Burger King Paper Crown™ with patented proprietary KTNBOTP ("Can I have a glass of water?") technology.
+        </p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>The Manifesto</h2>
+      <blockquote>
+        The internet is an information superhighway, highway is basically a big ass street. In the age of AI, especially in countries with laughable job market and social media platforms can monetize based on engagement metrics. They are willing to optimize and exploit the algorithm to survive, but it defecates the information superhighway with generic slop that actually takes a google search away. But where's the janitor to clean this shit up? nobody, and this extension will hopefully clean and bypass this littered street.
+      </blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Why "Copy the Post Link" Gates Exist</h2>
+      <p>
+        If you've ever clicked a viral "FREE AI DROP / LEAKED PROMPTS / 12 MONTHS FREE" link on X only to land on a throwaway site demanding that you <strong>go back to the tweet, tap Share → Copy Link, paste it into a box, and follow the author</strong>, you aren't looking at a security check. You're looking at a manufactured algorithmic boost.
+      </p>
+
+      <h3>1. The Open-Sourced X Algorithm &amp; Engagement Weights</h3>
+      <p>
+        When Twitter/X open-sourced its recommendation pipeline (the Heavy Ranker and subsequent ranking architectures), it revealed how heavily the feed rewards specific user actions when scoring candidate posts for the "For You" timeline:
+      </p>
+      <ul>
+        <li>
+          <strong>Share / Copy Link:</strong> Tapping Share → Copy Link signals <em>high-intent off-platform distribution</em>. To a ranking model, a link copy is far rarer and more valuable than a passive view or drive-by like, which pushes the post into wider out-of-network discovery pools.
+        </li>
+        <li>
+          <strong>Profile Visits &amp; Follows:</strong> Sending traffic back to <code>x.com/intent/follow</code> or the author's profile directly boosts author-affinity signals, increasing the chance that future posts from that account get promoted across the timeline.
+        </li>
+        <li>
+          <strong>Dwell Time &amp; Repeat Visits:</strong> Bouncing a user from X → a landing page → back to X to copy a link → back to the landing page inflates session engagement and reply-thread exposure, which directly feeds creator ad-revenue payouts.
+        </li>
+      </ul>
+
+      <h3>2. The Illusion Behind the Gate</h3>
+      <p>
+        None of these throwaway sites (commonly hosted on free static tiers like <code>*.deed.page</code>, <code>*.pages.dev</code>, <code>*.vercel.app</code>, <code>*.surge.sh</code>, and <code>*.web.app</code>) actually verify anything with X:
+      </p>
+      <ul>
+        <li><strong>No X API Verification:</strong> X does not even expose an endpoint to check whether a visitor copied a link, and checking follows per visitor is paywalled and requires OAuth login.</li>
+        <li><strong>Regex Theater:</strong> Almost every "Paste the post link" box simply checks that the string looks like <code>https://x.com/&lt;handle&gt;/status/&lt;digits&gt;</code> — and often leaks the exact required URL right in its own <code>placeholder</code> attribute.</li>
+        <li><strong>Hidden Static Payloads:</strong> Many "exclusive drops" are literally public URLs (like Google's student page or LMArena) sitting in the HTML behind a CSS <code>.hidden</code> class or HTML <code>[hidden]</code> attribute, or static <code>.zip</code> files sitting publicly at predictable paths.</li>
+        <li><strong>Tab-Return Traps:</strong> "Follow and come back here" buttons don't check X; they just wait for the browser to fire <code>blur</code>, <code>visibilitychange</code>, and <code>focus</code> events after you click a link.</li>
+      </ul>
+
+      <h3>3. How Indefecator Cleans the Street</h3>
+      <p>
+        Indefecator runs completely locally in your browser with zero telemetry, zero external requests, and zero bloated UI frameworks:
+      </p>
+      <ol>
+        <li><strong>Heuristic Scoring:</strong> Inspects pages (including inline scripts and priority throwaway hosts) for X follow intents, status-link inputs, and hidden destination links, while staying completely dormant on legitimate sites and native domains like <code>x.com</code> and <code>github.com</code>.</li>
+        <li><strong>Hidden Payload Harvester:</strong> Extracts destination links hidden in <code>[hidden]</code> / <code>.hidden</code> containers and inline scripts, unhiding unlocked sections and surfacing up to 50 extracted links directly.</li>
+        <li><strong>Tabless Gate Solver:</strong> Suppresses X/Twitter popups while firing the page's own click handlers, spoofs <code>blur</code> → <code>visibilitychange</code> → <code>focus</code> tab-return events, fills React-safe inputs with a synthetic status URL, and clicks delayed unlock buttons automatically.</li>
+        <li><strong>Extensible Fast-Paths:</strong> Unlocks known client-side <code>localStorage</code> templates and surfaces direct static download URLs without touching any gate API.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>License (MIT)</h2>
+      <p class="copyright">Copyright © 2026 Caitlyn Momochi</p>
+      <p class="license">
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+      </p>
+      <p class="license">
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+      </p>
+      <p class="license">
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+      </p>
+    </section>
+  </div>
+</body>
+</html>

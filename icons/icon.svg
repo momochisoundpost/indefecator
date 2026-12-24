@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="#1c1c23" stroke="#343440" stroke-width="5"/>
+  <!-- 5-point Burger King paper crown silhouette (tall center peak) -->
+  <path d="M20 94 L16 48 L32 64 L44 40 L54 60 L64 32 L74 60 L84 40 L96 64 L112 48 L108 94 Z" fill="#f5c242"/>
+  <!-- Subtle cardboard brim band -->
+  <rect x="19" y="84" width="90" height="10" rx="1" fill="#d99f1c"/>
+</svg>
