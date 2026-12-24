@@ -1,10 +1,11 @@
 /* Runs in MAIN world at document_start.
- * Only suppresses window.open to X/Twitter while the content script
- * explicitly activates a short-lived sweep window via window.postMessage.
+ * Hardened: zero global properties added to window, opaque message opcodes,
+ * and preserved window.open metadata.
  */
 (() => {
-  if (globalThis.__INDEFECATOR_NEUTER_INSTALLED__) return;
-  globalThis.__INDEFECATOR_NEUTER_INSTALLED__ = true;
+  const MAGIC = 0x4b544e;
+  const OP_SUPPRESS = 1;
+  const OP_TAB_RETURN = 2;
 
   let suppressUntil = 0;
   const origOpen = globalThis.open;
@@ -22,18 +23,16 @@
 
   globalThis.addEventListener("message", (event) => {
     if (event.source !== globalThis) return;
-    const data = event.data;
-    if (!data || !data.__indefecator) return;
+    const d = event.data;
+    if (!Array.isArray(d) || d[0] !== MAGIC) return;
 
-    if (data.__indefecator === "suppress-popups") {
-      const ms = Math.min(Math.max(Number(data.ms) || 3500, 0), 10000);
+    if (d[1] === OP_SUPPRESS) {
+      const ms = Math.min(Math.max(Number(d[2]) || 3500, 0), 10000);
       suppressUntil = Date.now() + ms;
       return;
     }
 
-    if (data.__indefecator === "simulate-tab-return") {
-      // Fool "Follow the account, then come back here" gates that wait for
-      // blur -> visibilitychange(hidden) -> visibilitychange(visible) -> focus.
+    if (d[1] === OP_TAB_RETURN) {
       try {
         globalThis.dispatchEvent(new Event("blur"));
         document.dispatchEvent(new Event("visibilitychange"));
@@ -52,12 +51,18 @@
   });
 
   if (typeof origOpen === "function") {
-    globalThis.open = function (url, target, features) {
+    const wrappedOpen = function open(url, target, features) {
       if (Date.now() < suppressUntil && isSocialUrl(url)) {
-        // Return a harmless stub so callers checking truthiness proceed.
         return { closed: true, focus() {}, close() {} };
       }
       return origOpen.call(this, url, target, features);
     };
+    try {
+      Object.defineProperty(wrappedOpen, "name", { value: "open" });
+      Object.defineProperty(wrappedOpen, "length", { value: origOpen.length });
+    } catch {
+      // ignore non-configurable environments
+    }
+    globalThis.open = wrappedOpen;
   }
 })();

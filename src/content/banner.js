@@ -1,18 +1,23 @@
-/* Indefecator — Minimal dark top bar matching the popup. Pure sans-serif. */
+/* Indefecator — Minimal dark top bar matching the popup. Pure sans-serif.
+ * Hardened: no static DOM id/class on the host element and closed Shadow DOM
+ * so page scripts cannot fingerprint or query the banner.
+ */
 (() => {
-  const BANNER_ID = "indefecator-banner-host";
+  let hostEl = null;
+  let shadowRoot = null;
 
   function showBanner(links, statusText) {
     if (!document.body || (!links?.length && !statusText)) return;
-    let host = document.getElementById(BANNER_ID);
-    if (!host) {
-      host = document.createElement("div");
-      host.id = BANNER_ID;
-      host.style.cssText = "all:initial;position:fixed;top:0;left:0;right:0;z-index:2147483647;";
-      document.body.prepend(host);
+
+    if (!hostEl || !hostEl.isConnected) {
+      hostEl = document.createElement("div");
+      hostEl.style.cssText = "all:initial;position:fixed;top:0;left:0;right:0;z-index:2147483647;";
+      shadowRoot = hostEl.attachShadow({ mode: "closed" });
+      document.body.prepend(hostEl);
     }
 
-    const root = host.shadowRoot || host.attachShadow({ mode: "open" });
+    const root = shadowRoot;
+    if (!root) return;
     root.innerHTML = "";
 
     const style = document.createElement("style");
@@ -113,13 +118,22 @@
     closeBtn.type = "button";
     closeBtn.textContent = "×";
     closeBtn.title = "Dismiss";
-    closeBtn.addEventListener("click", () => host.remove());
+    closeBtn.addEventListener("click", () => {
+      if (hostEl) hostEl.remove();
+      hostEl = null;
+      shadowRoot = null;
+    });
     bar.appendChild(closeBtn);
 
     root.appendChild(style);
     root.appendChild(bar);
   }
 
+  const api = { showBanner };
   globalThis.__INDEFECATOR__ = globalThis.__INDEFECATOR__ || {};
-  globalThis.__INDEFECATOR__.banner = { showBanner };
+  globalThis.__INDEFECATOR__.banner = api;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
 })();

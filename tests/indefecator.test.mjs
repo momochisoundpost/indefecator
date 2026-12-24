@@ -257,3 +257,55 @@ test("fastpaths exposes all 9 direct ZIP downloads on itsmarinasid.pages.dev", (
     "https://itsmarinasid.pages.dev/resources/astra-animation-playbook/downloads/astra-animation-playbook.zip"
   );
 });
+
+test("hardening: neuter-popups adds zero global fingerprint properties and uses opaque bridge", async () => {
+  const fs = await import("node:fs");
+  const vm = await import("node:vm");
+  const src = fs.readFileSync(new URL("../src/injected/neuter-popups.js", import.meta.url), "utf8");
+
+  assert.equal(/__indefecator/i.test(src), false, "MAIN-world script should not contain static __indefecator strings");
+
+  const listeners = {};
+  const openCalls = [];
+  const sandbox = {
+    URL,
+    Date,
+    Array,
+    Number,
+    Math,
+    Object,
+    Event: class Event { constructor(t) { this.type = t; } },
+    setTimeout,
+    location: { href: "https://example.deed.page/" },
+    document: { dispatchEvent() {} },
+    addEventListener(type, fn) { listeners[type] = fn; },
+    dispatchEvent() {},
+    open(url) { openCalls.push(url); return { real: true }; }
+  };
+  const ctx = vm.createContext(sandbox);
+  const vmGlobal = vm.runInContext("globalThis", ctx);
+  const keysBefore = new Set(Object.keys(sandbox));
+
+  vm.runInContext(src, ctx);
+
+  const addedKeys = Object.keys(sandbox).filter((k) => !keysBefore.has(k));
+  assert.deepEqual(addedKeys, [], "MAIN-world script must not add any properties to window/globalThis");
+  assert.equal(sandbox.open.name, "open");
+
+  // Activate suppression via opaque opcode and verify x.com popup is suppressed while normal URL still opens
+  listeners.message({ source: vmGlobal, data: [0x4b544e, 1, 3000] });
+  const stub = sandbox.open("https://x.com/intent/follow?screen_name=test");
+  assert.equal(stub.closed, true);
+  assert.equal(openCalls.length, 0);
+
+  const real = sandbox.open("https://example.org/docs");
+  assert.equal(real.real, true);
+  assert.equal(openCalls.length, 1);
+});
+
+test("hardening: banner attaches closed Shadow DOM with no id or class on host", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../src/content/banner.js", import.meta.url), "utf8");
+  assert.equal(src.includes('attachShadow({ mode: "closed" })'), true);
+  assert.equal(src.includes("indefecator-banner-host"), false);
+});

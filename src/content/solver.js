@@ -43,9 +43,13 @@
     return true;
   }
 
+  const BRIDGE_MAGIC = 0x4b544e;
+  const OP_SUPPRESS = 1;
+  const OP_TAB_RETURN = 2;
+
   function requestPopupSuppression(ms = 4000) {
     try {
-      globalThis.postMessage({ __indefecator: "suppress-popups", ms }, "*");
+      globalThis.postMessage([BRIDGE_MAGIC, OP_SUPPRESS, ms], "*");
     } catch {
       // Ignore in non-browser test environments.
     }
@@ -53,7 +57,7 @@
 
   function simulateTabReturn() {
     try {
-      globalThis.postMessage({ __indefecator: "simulate-tab-return" }, "*");
+      globalThis.postMessage([BRIDGE_MAGIC, OP_TAB_RETURN], "*");
       if (typeof Event === "function" && typeof globalThis.dispatchEvent === "function") {
         globalThis.dispatchEvent(new Event("blur"));
       }
