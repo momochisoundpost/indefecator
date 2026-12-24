@@ -237,7 +237,9 @@
       setTimeout(sweepVisibleControls, 1100);
       setTimeout(sweepVisibleControls, 2200);
       setTimeout(sweepVisibleControls, 3200);
-      setTimeout(() => observer.disconnect(), 8000);
+      setTimeout(simulateTabReturn, 3700);
+      setTimeout(sweepVisibleControls, 7200);
+      setTimeout(() => observer.disconnect(), 10000);
     }
 
     return {

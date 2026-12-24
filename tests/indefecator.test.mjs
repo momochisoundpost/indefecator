@@ -405,3 +405,10 @@ test("detector and fastpath handle hackvault data-gate='closed' and 'Yes, I foll
   solver.solveGates(doc, res);
   assert.equal(confirmBtn.clicked, true);
 });
+
+test("fastpaths handles zeshflow.com/mapkit and exposes /api/drops", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://zeshflow.com/mapkit");
+  assert.equal(res.matched, "zeshflow");
+  assert.equal(res.applied, true);
+  assert.equal(res.links[0].url, "https://zeshflow.com/api/drops");
+});

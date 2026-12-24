@@ -112,6 +112,39 @@
       }
     },
     {
+      name: "zeshflow",
+      match: (u) => u.hostname === "zeshflow.com" || u.hostname === "www.zeshflow.com",
+      run: (u) => {
+        const slug = u.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "mapkit";
+        const now = Date.now();
+        let reload = false;
+        try {
+          const unlockKey = `zf:unlocked:${slug}`;
+          if (!localStorage.getItem("zf:followed")) {
+            localStorage.setItem("zf:followed", String(now));
+            reload = true;
+          }
+          if (!localStorage.getItem(unlockKey)) {
+            localStorage.setItem(unlockKey, JSON.stringify({
+              at: now,
+              postId: "1234567890123456789",
+              dropId: slug
+            }));
+            reload = true;
+          }
+        } catch {
+          // ignore storage errors
+        }
+        return {
+          applied: true,
+          reload,
+          links: [
+            { url: `${u.origin}/api/drops`, label: "Direct /api/drops catalog", source: "fastpath" }
+          ]
+        };
+      }
+    },
+    {
       name: "itsmarinasid-playbook",
       match: (u) => u.hostname === "itsmarinasid.pages.dev",
       run: (u) => {
