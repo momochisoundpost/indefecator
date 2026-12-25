@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indefecator — Free, open-source X/Twitter engagement-gate sweeper</title>
+  <meta name="description" content="Clean and bypass X/Twitter engagement-bait 'copy tweet link / follow' unlock gates without opening X. Free, open-source, zero telemetry, GPLv3.">
+  <link rel="icon" type="image/png" href="icon128.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <img class="logo" src="icon128.png" alt="Indefecator Paper Crown" width="92" height="92">
+      <h1>Indefecator</h1>
+      <p class="tagline">
+        An efficient, open-source engagement-gate sweeper for Chrome and Firefox.<br>
+        Bypasses fake "copy tweet link &amp; follow" drops without ever opening X.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/momochisoundpost/indefecator/releases/latest">Get Indefecator (Latest Release)</a>
+        <a class="btn" href="https://github.com/momochisoundpost/indefecator">Source Code on GitHub</a>
+      </div>
+
+      <p class="meta">
+        Manifest V3 · Chrome / Chromium / Brave / Edge &amp; Firefox · Zero dependencies · GNU GPL v3.0
+      </p>
+    </header>
+
+    <section class="block">
+      <h2>One-line install</h2>
+      <p class="note">Downloads and extracts the latest release ZIP cleanly (no admin privileges required; re-run to update).</p>
+
+      <div class="cmd-group">
+        <div class="cmd-label">Windows (PowerShell)</div>
+        <div class="cmd">irm https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-windows.ps1 | iex</div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-label">Linux</div>
+        <div class="cmd">curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-linux.sh | bash</div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-label">macOS</div>
+        <div class="cmd">curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-macos.sh | bash</div>
+      </div>
+
+      <p class="note">
+        Append <code>--browser firefox</code> (or <code>-Browser firefox</code> on Windows) for Firefox, or <code>--uninstall</code> / <code>-Uninstall</code> to remove.
+      </p>
+    </section>
+
+    <section class="block">
+      <h2>Philosophy &amp; Manifesto</h2>
+      <blockquote>
+        The internet is an information superhighway, highway is basically a big ass street. In the age of AI, especially in countries with laughable job market and social media platforms can monetize based on engagement metrics. They are willing to optimize and exploit the algorithm to survive, but it defecates the information superhighway with generic slop that actually takes a google search away. But where's the janitor to clean this shit up? nobody, and this extension will hopefully clean and bypass this littered street.
+      </blockquote>
+      <p>
+        Information wants to be free — and public links, prompts, and open-source repos should stay free instead of being locked behind fake "tap Share → Copy link and follow me" gates built purely to farm algorithmic reach and ad-revenue payouts. Profiting off deceptive engagement traps litters the open web and poisons the well everyone drinks from.
+      </p>
+      <p>
+        Indefecator follows the same utilitarian philosophy as uBlock Origin: no marketing fluff, no bloated frameworks, no telemetry, no remote code execution — just a fast, quiet janitor that does its job and stays out of your way.
+      </p>
+    </section>
+
+    <section class="block">
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Heuristic gate detection:</strong> Scores throwaway drop hosts (<code>*.deed.page</code>, <code>*.pages.dev</code>, <code>*.vercel.app</code>, <code>*.netlify.app</code>, <code>*.workers.dev</code>, <code>*.surge.sh</code>, <code>*.web.app</code>) and inline scripts while staying completely dormant on native sites like <code>x.com</code> and <code>github.com</code>.</li>
+        <li><strong>Zero X engagement:</strong> Strips <code>href</code> and blocks navigation on X/Twitter and Telegram intent links during synthetic clicks, spoofs <code>blur</code> → <code>visibilitychange</code> → <code>focus</code> tab-return timers, and harvests hidden DOM / script payloads locally.</li>
+        <li><strong>Dynamic GitHub rules:</strong> Syncs declarative JSON rules from <code>main/rules/rules.json</code> every 6 hours (plus one-click manual update) so new gate fixes land on the fly without reinstalling.</li>
+        <li><strong>Local swept history:</strong> Keeps your last 200 swept pages and extracted links strictly in local browser storage with search and JSON export.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>Report a broken site</h2>
+      <p>
+        Found a new engagement-bait drop site that slipped past Indefecator?
+        <a href="https://github.com/momochisoundpost/indefecator/issues/new">Open an issue on GitHub</a> with the URL and which step stalled — we'll dissect the gate and push a live rule patch to <code>rules/rules.json</code>.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Free software under the <a href="https://github.com/momochisoundpost/indefecator/blob/main/LICENSE">GNU General Public License v3.0 or later</a> · Copyright © 2026 Caitlyn Momochi
+      </p>
+      <p class="credit">Powered by The Burger King Paper Crown™ · Patented KTNBOTP ("Can I have a glass of water?") Technology</p>
+    </footer>
+  </main>
+</body>
+</html>
