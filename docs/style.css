@@ -83,6 +83,15 @@ h1 {
   background: #1d4ed8;
 }
 
+.btn.donate {
+  border-color: #8a6a18;
+  color: #f5c242;
+}
+
+.btn.donate:hover {
+  background: #2b2517;
+}
+
 .meta {
   font-size: 12.5px;
   color: #90909e;
@@ -182,13 +191,21 @@ a:hover {
 
 .footer {
   text-align: center;
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid #272731;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   font-size: 12.5px;
   color: #90909e;
+}
+
+.social-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
 }
 
 .credit {
