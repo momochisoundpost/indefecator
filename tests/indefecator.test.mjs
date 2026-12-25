@@ -575,3 +575,29 @@ test("detector catches ?_intent=follow on workers.dev (drops.overhaulscales.work
   assert.equal(res.followLinks, 1);
   assert.ok(res.reasons.some((r) => r.startsWith("priority_host:")));
 });
+
+test("detector extracts handle from placeholder and newest bare snowflake ID from inline script (imflorence.xyz/source/)", () => {
+  const doc = makeDoc({
+    inputs: [makeElement({ tagName: "INPUT", attrs: { id: "link", type: "text", inputmode: "url", placeholder: "x.com/flxrnc/..." } })],
+    scripts: [
+      {
+        src: "",
+        textContent: `
+          const POSTS = {
+            "2120861754875953438": { title: "Older", repos: ["https://github.com/example/old"] },
+            "2136555000111222333": { title: "Newest", repos: ["https://github.com/example/new"] }
+          };
+          const msg = "Open the post on X, tap Share, then Copy link";
+        `
+      }
+    ],
+    bodyText: "Repos and prompts from my animations. Paste the post link, follow me on X"
+  });
+  const siteRule = fastpaths.findMatchingSiteRule("https://www.imflorence.xyz/source/", bundledRules);
+  assert.equal(siteRule.id, "imflorence");
+
+  const res = detector.analyzeDocument(doc, "https://www.imflorence.xyz/source/", { rules: bundledRules, siteRule });
+  assert.equal(res.level, "high");
+  assert.ok(res.handles.includes("flxrnc"));
+  assert.equal(res.exactStatusUrl, "https://x.com/flxrnc/status/2136555000111222333");
+});

@@ -43,7 +43,7 @@
 
   const STATUS_URL_RE =
     /https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{5,25})/i;
-  const STATUS_HINT_RE = /(?:x\.com|twitter\.com)\/[^\s"'<>]*\/status/i;
+  const STATUS_HINT_RE = /(?:x\.com|twitter\.com)\/(?:[^\s"'<>]*\/status|[A-Za-z0-9_]{1,15}\/\.\.\.)/i;
   const PASTE_HINT_RE =
     /(?:paste|enter|drop|submit)[\s\S]{0,40}(?:post|tweet|x|status)[\s\S]{0,24}link|(?:post|tweet)\s+link/i;
   const FOLLOW_UNLOCK_RE =
@@ -255,6 +255,11 @@
       if (phMatch && !exactStatusUrl) {
         exactStatusUrl = `https://x.com/${phMatch[1]}/status/${phMatch[2]}`;
         handles.add(phMatch[1]);
+      } else {
+        const handlePlaceholder = meta.match(/(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\//i);
+        if (handlePlaceholder && !IGNORED_HANDLES.has(handlePlaceholder[1].toLowerCase())) {
+          handles.add(handlePlaceholder[1]);
+        }
       }
 
       if (STATUS_HINT_RE.test(meta) || PASTE_HINT_RE.test(meta)) {
@@ -308,7 +313,7 @@
     }
 
     if (siteRule) {
-      score += 3;
+      score += 5;
       reasons.push(`site_rule:${siteRule.id || "matched"}`);
     }
 
@@ -353,6 +358,19 @@
       }
       const intentMatch = text.match(/(?:x\.com|twitter\.com)\/intent\/follow\?[^\s"'<>]*screen_name=([A-Za-z0-9_]{1,15})/i);
       if (intentMatch) handles.add(intentMatch[1]);
+
+      // Extract bare Twitter snowflake status IDs embedded in inline script maps/arrays
+      // (e.g. {"2136123456789012345": { ... }} on static single-file drop sites like imflorence.xyz/source/)
+      if (!exactStatusUrl) {
+        const idMatches = text.match(/["']([12]\d{17,19})["']/g);
+        if (idMatches && idMatches.length) {
+          const ids = idMatches
+            .map((m) => m.slice(1, -1))
+            .sort((a, b) => (b.length - a.length) || b.localeCompare(a));
+          const handle = Array.from(handles)[0] || "i";
+          exactStatusUrl = `https://x.com/${handle}/status/${ids[0]}`;
+        }
+      }
     }
 
     if (followLinks === 0 && scriptHasFollowIntent) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.25.3",
+  "rulesVersion": "2026.12.25.4",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -98,6 +98,15 @@
           "label": "Direct GitHub repo (SKILL.md)"
         }
       ]
+    },
+    {
+      "id": "imflorence",
+      "host": "imflorence.xyz",
+      "matchSubdomains": true,
+      "pathPrefix": "/source",
+      "awayDelayMs": 2200,
+      "confirmRetryMs": 3000,
+      "reloadOn": "never"
     },
     {
       "id": "overhaulscales",
