@@ -19,54 +19,54 @@
     </header>
 
     <section class="card">
-      <h2>The Manifesto</h2>
+      <h2>The manifesto</h2>
       <blockquote>
         The internet is an information superhighway, highway is basically a big ass street. In the age of AI, especially in countries with laughable job market and social media platforms can monetize based on engagement metrics. They are willing to optimize and exploit the algorithm to survive, but it defecates the information superhighway with generic slop that actually takes a google search away. But where's the janitor to clean this shit up? nobody, and this extension will hopefully clean and bypass this littered street.
       </blockquote>
     </section>
 
     <section class="card">
-      <h2>Why "Copy the Post Link" Gates Exist</h2>
+      <h2>Why "copy the post link" gates exist</h2>
       <p>
-        If you've ever clicked a viral "FREE AI DROP / LEAKED PROMPTS / 12 MONTHS FREE" link on X only to land on a throwaway site demanding that you <strong>go back to the tweet, tap Share → Copy Link, paste it into a box, and follow the author</strong>, you aren't looking at a security check. You're looking at a manufactured algorithmic boost.
+        Viral "FREE AI DROP" and "LEAKED PROMPTS" posts on X often lead to throwaway pages asking you to go back to the tweet, tap Share and Copy link, paste it into a box, and follow the author. Those steps exist to game the feed algorithm, not to protect anything.
       </p>
 
-      <h3>1. The Open-Sourced X Algorithm &amp; Engagement Weights</h3>
+      <h3>1. X's open-sourced algorithm and engagement weights</h3>
       <p>
-        When Twitter/X open-sourced its recommendation pipeline (the Heavy Ranker and subsequent ranking architectures), it revealed how heavily the feed rewards specific user actions when scoring candidate posts for the "For You" timeline:
+        When X open-sourced its recommendation pipeline (the Heavy Ranker and later ranking code), it showed how strongly the feed rewards certain actions when scoring posts for the "For You" timeline:
       </p>
       <ul>
         <li>
-          <strong>Share / Copy Link:</strong> Tapping Share → Copy Link signals <em>high-intent off-platform distribution</em>. To a ranking model, a link copy is far rarer and more valuable than a passive view or drive-by like, which pushes the post into wider out-of-network discovery pools.
+          Copying a post link tells the ranking model that someone is sharing the post off-platform. That signal is much rarer than a view or a quick like, so it pushes the post into wider out-of-network feeds.
         </li>
         <li>
-          <strong>Profile Visits &amp; Follows:</strong> Sending traffic back to <code>x.com/intent/follow</code> or the author's profile directly boosts author-affinity signals, increasing the chance that future posts from that account get promoted across the timeline.
+          Sending visitors back to <code>x.com/intent/follow</code> or the author's profile raises author-affinity scores, making future posts from that account more likely to show up in people's timelines.
         </li>
         <li>
-          <strong>Dwell Time &amp; Repeat Visits:</strong> Bouncing a user from X → a landing page → back to X to copy a link → back to the landing page inflates session engagement and reply-thread exposure, which directly feeds creator ad-revenue payouts.
+          Bouncing visitors from X to a landing page, back to X to copy a link, and back again inflates session dwell time and reply-thread views, which feeds creator ad-revenue payouts.
         </li>
       </ul>
 
-      <h3>2. The Illusion Behind the Gate</h3>
+      <h3>2. How the gate actually works</h3>
       <p>
-        None of these throwaway sites (commonly hosted on free static tiers like <code>*.deed.page</code>, <code>*.pages.dev</code>, <code>*.vercel.app</code>, <code>*.surge.sh</code>, and <code>*.web.app</code>) actually verify anything with X:
+        Throwaway drop pages (usually hosted on free static tiers like <code>*.deed.page</code>, <code>*.pages.dev</code>, <code>*.vercel.app</code>, <code>*.netlify.app</code>, <code>*.workers.dev</code>, <code>*.surge.sh</code>, and <code>*.web.app</code>) rarely verify anything with X:
       </p>
       <ul>
-        <li><strong>No X API Verification:</strong> X does not even expose an endpoint to check whether a visitor copied a link, and checking follows per visitor is paywalled and requires OAuth login.</li>
-        <li><strong>Regex Theater:</strong> Almost every "Paste the post link" box simply checks that the string looks like <code>https://x.com/&lt;handle&gt;/status/&lt;digits&gt;</code> — and often leaks the exact required URL right in its own <code>placeholder</code> attribute.</li>
-        <li><strong>Hidden Static Payloads:</strong> Many "exclusive drops" are literally public URLs (like Google's student page or LMArena) sitting in the HTML behind a CSS <code>.hidden</code> class or HTML <code>[hidden]</code> attribute, or static <code>.zip</code> files sitting publicly at predictable paths.</li>
-        <li><strong>Tab-Return Traps:</strong> "Follow and come back here" buttons don't check X; they just wait for the browser to fire <code>blur</code>, <code>visibilitychange</code>, and <code>focus</code> events after you click a link.</li>
+        <li>X has no API endpoint to check whether a visitor copied a link, and checking follows per visitor requires paid API access and OAuth login.</li>
+        <li>Most "paste the post link" boxes only check that the text matches <code>https://x.com/&lt;handle&gt;/status/&lt;digits&gt;</code>, and many leak the exact expected URL right in the input's <code>placeholder</code> attribute.</li>
+        <li>Many "exclusive drops" are public URLs (like Google's student page or LMArena) sitting in the HTML behind a CSS <code>.hidden</code> class or HTML <code>[hidden]</code> attribute, or public <code>.zip</code> files at predictable paths.</li>
+        <li>"Follow and come back here" buttons do not talk to X; they just wait for the browser to fire <code>blur</code>, <code>visibilitychange</code>, and <code>focus</code> events after a click.</li>
       </ul>
 
-      <h3>3. How Indefecator Cleans the Street</h3>
+      <h3>3. How Indefecator cleans the street</h3>
       <p>
-        Indefecator runs completely locally in your browser with zero telemetry, zero external requests, and zero bloated UI frameworks:
+        Indefecator runs locally in your browser with no telemetry and no UI frameworks:
       </p>
       <ol>
-        <li><strong>Heuristic Scoring:</strong> Inspects pages (including inline scripts and priority throwaway hosts) for X follow intents, status-link inputs, and hidden destination links, while staying completely dormant on legitimate sites and native domains like <code>x.com</code> and <code>github.com</code>.</li>
-        <li><strong>Hidden Payload Harvester:</strong> Extracts destination links hidden in <code>[hidden]</code> / <code>.hidden</code> containers and inline scripts, unhiding unlocked sections and surfacing up to 50 extracted links directly.</li>
-        <li><strong>Tabless Gate Solver:</strong> Suppresses X/Twitter popups while firing the page's own click handlers, spoofs <code>blur</code> → <code>visibilitychange</code> → <code>focus</code> tab-return events, fills React-safe inputs with a synthetic status URL, and clicks delayed unlock buttons automatically.</li>
-        <li><strong>Extensible Fast-Paths:</strong> Unlocks known client-side <code>localStorage</code> templates and surfaces direct static download URLs without touching any gate API.</li>
+        <li>Scores pages (including inline scripts and priority throwaway hosts) for X follow intents, status-link inputs, and hidden destination links, while staying dormant on native sites like <code>x.com</code> and <code>github.com</code>.</li>
+        <li>Pulls destination links out of <code>[hidden]</code>, <code>.hidden</code>, and <code>.hub-button</code> containers and inline scripts, unhides unlocked sections, and surfaces up to 50 links.</li>
+        <li>Strips <code>href</code> and cancels navigation on X/Twitter and Telegram links during synthetic clicks, fakes <code>blur</code> / <code>visibilitychange</code> / <code>focus</code> tab-return waits, fills React-safe inputs with the expected status URL, and clicks delayed unlock buttons automatically.</li>
+        <li>Applies declarative rules synced from GitHub (<code>rules/rules.json</code>) to unlock known <code>localStorage</code> templates and surface direct downloads.</li>
       </ol>
     </section>
 
