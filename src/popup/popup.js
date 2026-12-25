@@ -5,6 +5,7 @@ const elHost = document.getElementById("host");
 const elPowerBtn = document.getElementById("powerBtn");
 const elSweepIconBtn = document.getElementById("sweepIconBtn");
 const elLinksToggleBtn = document.getElementById("linksToggleBtn");
+const elHistoryBtn = document.getElementById("historyBtn");
 const elAboutBtn = document.getElementById("aboutBtn");
 const elSweepBtn = document.getElementById("sweepBtn");
 const elStatPage = document.getElementById("statPage");
@@ -163,6 +164,10 @@ elMoreBtn.addEventListener("click", () => {
 
 elLinksToggleBtn.addEventListener("click", () => {
   setDrawerOpen(elMoreDrawer.hidden);
+});
+
+elHistoryBtn.addEventListener("click", () => {
+  ext.tabs.create({ url: ext.runtime.getURL("src/history/history.html") });
 });
 
 elAboutBtn.addEventListener("click", () => {

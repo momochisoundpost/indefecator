@@ -7,7 +7,7 @@
   const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
 
   const CONFIRM_BTN_RE =
-    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock|\s+tools)?|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
+    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
   const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile))/i;
   const SUBMIT_BTN_RE =
     /(?:unlock|verify|continue|get\s+resources|submit|next|download)/i;
@@ -148,10 +148,31 @@
     return false;
   }
 
-  function solveGates(doc, analysis) {
+  function resolveLiveStatusUrl(doc, analysis, siteRule) {
+    const selectors = [];
+    if (siteRule && siteRule.postLinkSelector) selectors.push(siteRule.postLinkSelector);
+    selectors.push("#open-post-link", "a#post");
+    if (typeof doc.querySelector === "function") {
+      for (const sel of selectors) {
+        try {
+          const el = doc.querySelector(sel);
+          const href = el && ((typeof el.getAttribute === "function" ? el.getAttribute("href") : null) || el.href || "");
+          const m = href && href.match(/https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{5,25})/i);
+          if (m) return `https://x.com/${m[1]}/status/${m[2]}`;
+        } catch {
+          // ignore
+        }
+      }
+    }
+    return buildSyntheticStatusUrl(analysis);
+  }
+
+  function solveGates(doc, analysis, siteRule = null) {
     const actions = [];
-    const syntheticUrl = buildSyntheticStatusUrl(analysis);
-    requestPopupSuppression(4500);
+    let syntheticUrl = resolveLiveStatusUrl(doc, analysis, siteRule);
+    const awayDelayMs = (siteRule && Number(siteRule.awayDelayMs)) || 3700;
+    const confirmRetryMs = (siteRule && Number(siteRule.confirmRetryMs)) || 5200;
+    requestPopupSuppression(Math.max(awayDelayMs + 2500, 6500));
 
     const clickedAnchors = new WeakSet();
     const clickSocialAnchors = () => {
@@ -191,28 +212,32 @@
       }
     }
 
-    // 3. Watch briefly for dynamic multi-step gates (opusuncensored, lee-astra-free, etc.)
-    const clickedButtons = new WeakSet();
+    // 3. Watch briefly for dynamic multi-step gates (opusuncensored, 444-motion-studio, senyo-labs, etc.)
+    const clickedButtons = new Map(); // btn -> lastClickTs (allows retry after confirmRetryMs)
     let scheduled = false;
     const sweepVisibleControls = () => {
       scheduled = false;
+      syntheticUrl = resolveLiveStatusUrl(doc, analysis, siteRule);
       clickSocialAnchors();
 
       const lateInputs = findGateInputs(doc);
       for (const inp of lateInputs) {
-        if (!inp.value) {
+        if (!inp.value || inp.value !== syntheticUrl) {
           setNativeInputValue(inp, syntheticUrl);
           actions.push(`filled_late_input:${syntheticUrl}`);
           submitAroundInput(inp, doc);
         }
       }
 
+      const now = Date.now();
       const btns = Array.from(doc.querySelectorAll("button"));
       for (const btn of btns) {
-        if (clickedButtons.has(btn) || !isElementVisible(btn)) continue;
+        if (!isElementVisible(btn)) continue;
+        const lastTs = clickedButtons.get(btn) || 0;
+        if (lastTs && now - lastTs < confirmRetryMs) continue;
         const text = (btn.textContent || "").trim();
-        if (CONFIRM_BTN_RE.test(text) && !/copy|back/i.test(text)) {
-          clickedButtons.add(btn);
+        if (CONFIRM_BTN_RE.test(text) && !/copy|back|paste|pause|play|previous|next\s+episode/i.test(text)) {
+          clickedButtons.set(btn, now);
           btn.click();
           if (/^follow\b/i.test(text)) simulateTabReturn();
           actions.push(`clicked_confirm:${text.slice(0, 40)}`);
@@ -223,7 +248,7 @@
     // Run an immediate pass for Step 1 CTAs like "Unlock everything"
     sweepVisibleControls();
 
-    // Immediate pass + delayed observation (for ~1s reveal gates and dynamic multi-step wizards)
+    // Immediate pass + delayed observation (for reveal gates, server-timestamp waits, and dynamic wizards)
     if (typeof globalThis.MutationObserver === "function" && doc.body) {
       const observer = new MutationObserver(() => {
         if (scheduled) return;
@@ -234,15 +259,16 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["hidden", "disabled", "style", "class"]
+        attributeFilter: ["hidden", "disabled", "style", "class", "inert", "data-step"]
       });
       setTimeout(sweepVisibleControls, 250);
       setTimeout(sweepVisibleControls, 1100);
       setTimeout(sweepVisibleControls, 2200);
       setTimeout(sweepVisibleControls, 3200);
-      setTimeout(simulateTabReturn, 3700);
-      setTimeout(sweepVisibleControls, 7200);
-      setTimeout(() => observer.disconnect(), 10000);
+      setTimeout(simulateTabReturn, awayDelayMs);
+      setTimeout(sweepVisibleControls, confirmRetryMs + 250);
+      setTimeout(sweepVisibleControls, 7400);
+      setTimeout(() => observer.disconnect(), 11000);
     }
 
     return {

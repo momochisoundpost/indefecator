@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Indefecator",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Clean and bypass X/Twitter engagement-bait 'copy tweet link / follow' unlock gates without opening X.",
   "browser_specific_settings": {
     "gecko": {
@@ -17,7 +17,11 @@
   "permissions": [
     "storage",
     "activeTab",
-    "scripting"
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*"
   ],
   "background": {
     "scripts": [
@@ -82,7 +86,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "src/injected/neuter-popups.js"
+        "src/injected/neuter-popups.js",
+        "rules/rules.json"
       ],
       "matches": [
         "http://*/*",

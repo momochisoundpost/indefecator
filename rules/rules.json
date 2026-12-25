@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "2026.12.24.1",
+  "priorityHosts": [
+    ".deed.page",
+    ".pages.dev",
+    ".vercel.app",
+    ".netlify.app",
+    ".surge.sh",
+    ".web.app"
+  ],
+  "sites": [
+    {
+      "id": "music-vault",
+      "host": "music-vault.surge.sh",
+      "localStorage": {
+        "music_vault_unlocked_v1": "true"
+      },
+      "reloadOn": "changed"
+    },
+    {
+      "id": "lucienapps",
+      "host": "lucienapps.pages.dev",
+      "localStorage": {
+        "followed": "true",
+        "clickedFollow": "true"
+      },
+      "reloadOn": "changed",
+      "links": [
+        {
+          "url": "$ORIGIN/drops.json",
+          "label": "Direct /drops.json catalog"
+        }
+      ]
+    },
+    {
+      "id": "trex-free-ai",
+      "host": "trex-free-ai.vercel.app",
+      "localStorage": {
+        "trex_followed_trextxxy": "1"
+      },
+      "reloadOn": "changed"
+    },
+    {
+      "id": "hackvault",
+      "host": "hackvault-vercel.vercel.app",
+      "sessionStorage": {
+        "hv-follow-opened": "1"
+      },
+      "localStorage": {
+        "hv-follow": "1"
+      },
+      "removeRootAttrs": [
+        "data-gate"
+      ],
+      "dispatchEvents": [
+        "hv-follow-change"
+      ],
+      "reloadOn": "never"
+    },
+    {
+      "id": "zeshflow",
+      "host": "zeshflow.com",
+      "matchSubdomains": true,
+      "localStorage": {
+        "zf:followed": "$NOW",
+        "zf:unlocked:$SLUG": "{\"at\":$NOW,\"postId\":\"1234567890123456789\",\"dropId\":\"$SLUG\"}"
+      },
+      "reloadOn": "changed",
+      "links": [
+        {
+          "url": "$ORIGIN/api/drops",
+          "label": "Direct /api/drops catalog"
+        }
+      ]
+    },
+    {
+      "id": "444-motion-studio",
+      "host": "444-motion-studio.pages.dev",
+      "postLinkSelector": "#open-post-link",
+      "confirmRetryMs": 5200,
+      "awayDelayMs": 4800,
+      "reloadOn": "never"
+    },
+    {
+      "id": "senyo-anime-studio",
+      "host": "senyo-labs.xyz",
+      "matchSubdomains": true,
+      "pathPrefix": "/anime-studio",
+      "postLinkSelector": "#post",
+      "awayDelayMs": 5400,
+      "confirmRetryMs": 5600,
+      "reloadOn": "never",
+      "links": [
+        {
+          "url": "https://github.com/seeconever/anime-studio",
+          "label": "Direct GitHub repo (SKILL.md)"
+        }
+      ]
+    },
+    {
+      "id": "itsmarinasid-playbook",
+      "host": "itsmarinasid.pages.dev",
+      "reloadOn": "locked",
+      "links": [
+        {
+          "url": "$ORIGIN/resources/astra-animation-playbook/downloads/astra-animation-playbook.zip",
+          "label": "astra-animation-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/astra-anatomy-playbook/downloads/astra-anatomy-playbook.zip",
+          "label": "astra-anatomy-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/cinematic-space-playbook/downloads/cinematic-space-playbook.zip",
+          "label": "cinematic-space-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/mechanical-watch-playbook/downloads/mechanical-watch-playbook.zip",
+          "label": "mechanical-watch-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/cruise-ship-playbook/downloads/cruise-ship-playbook.zip",
+          "label": "cruise-ship-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/food-animation-playbook/downloads/food-animation-playbook.zip",
+          "label": "food-animation-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/horror-animation-playbook/downloads/horror-animation-playbook.zip",
+          "label": "horror-animation-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/monster-loops-playbook/downloads/monster-loops-playbook.zip",
+          "label": "monster-loops-playbook.zip"
+        },
+        {
+          "url": "$ORIGIN/resources/coffee-playbook/downloads/coffee-playbook.zip",
+          "label": "coffee-playbook.zip"
+        }
+      ]
+    }
+  ]
+}

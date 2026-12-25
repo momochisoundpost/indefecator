@@ -1,47 +1,117 @@
-/* Indefecator — Stage 3: Extensible Site Fast-Paths
- * Minimal declarative overrides for sites with known client-side storage keys
- * or direct download endpoints.
+/* Indefecator — Stage 3: Dynamic Declarative Rules + Extensible Site Fast-Paths
+ * Executes declarative site entries from rules/rules.json (synced from GitHub)
+ * with built-in fallbacks for sites needing custom storage merging.
  */
 (() => {
-  const FAST_PATHS = [
-    {
-      name: "music-vault",
-      match: (u) => u.hostname === "music-vault.surge.sh",
-      run: () => {
-        try {
-          if (localStorage.getItem("music_vault_unlocked_v1") !== "true") {
-            localStorage.setItem("music_vault_unlocked_v1", "true");
-            return { applied: true, reload: true, links: [] };
+  function expandTemplate(str, ctx) {
+    return String(str)
+      .replace(/\$ORIGIN/g, ctx.origin)
+      .replace(/\$SLUG/g, ctx.slug)
+      .replace(/\$NOW/g, String(ctx.now));
+  }
+
+  function matchSiteRule(urlObj, site) {
+    if (!site || !site.host) return false;
+    const host = urlObj.hostname.toLowerCase();
+    const target = String(site.host).toLowerCase();
+    const hostMatches = site.matchSubdomains
+      ? (host === target || host.endsWith(`.${target}`))
+      : host === target;
+    if (!hostMatches) return false;
+    if (site.pathPrefix && !urlObj.pathname.startsWith(site.pathPrefix)) return false;
+    return true;
+  }
+
+  function findMatchingSiteRule(pageUrl, rules) {
+    if (!rules || !Array.isArray(rules.sites)) return null;
+    let urlObj;
+    try {
+      urlObj = new URL(pageUrl);
+    } catch {
+      return null;
+    }
+    return rules.sites.find((s) => matchSiteRule(urlObj, s)) || null;
+  }
+
+  function applyDeclarativeSiteRule(site, urlObj, doc) {
+    const slug = urlObj.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "default";
+    const ctx = { origin: urlObj.origin, slug, now: Date.now() };
+    let changed = false;
+
+    if (site.sessionStorage && typeof site.sessionStorage === "object") {
+      try {
+        for (const [k, v] of Object.entries(site.sessionStorage)) {
+          const key = expandTemplate(k, ctx);
+          const val = expandTemplate(v, ctx);
+          if (sessionStorage.getItem(key) !== val) {
+            sessionStorage.setItem(key, val);
+            changed = true;
           }
-        } catch {
-          // ignore storage errors
         }
-        return { applied: false, reload: false, links: [] };
+      } catch {
+        // ignore storage errors
       }
-    },
-    {
-      name: "lucienapps",
-      match: (u) => u.hostname === "lucienapps.pages.dev",
-      run: (u) => {
-        let reload = false;
-        try {
-          if (localStorage.getItem("followed") !== "true") {
-            localStorage.setItem("followed", "true");
-            localStorage.setItem("clickedFollow", "true");
-            reload = true;
+    }
+
+    if (site.localStorage && typeof site.localStorage === "object") {
+      try {
+        for (const [k, v] of Object.entries(site.localStorage)) {
+          const key = expandTemplate(k, ctx);
+          const val = expandTemplate(v, ctx);
+          if (localStorage.getItem(key) !== val) {
+            localStorage.setItem(key, val);
+            changed = true;
           }
-        } catch {
-          // ignore
         }
-        return {
-          applied: reload,
-          reload,
-          links: [
-            { url: `${u.origin}/drops.json`, label: "Direct /drops.json catalog", source: "fastpath" }
-          ]
-        };
+      } catch {
+        // ignore storage errors
       }
-    },
+    }
+
+    if (Array.isArray(site.removeRootAttrs) && doc && doc.documentElement && typeof doc.documentElement.removeAttribute === "function") {
+      for (const attr of site.removeRootAttrs) {
+        if (typeof doc.documentElement.getAttribute === "function" && doc.documentElement.getAttribute(attr) !== null) {
+          doc.documentElement.removeAttribute(attr);
+          changed = true;
+        } else {
+          doc.documentElement.removeAttribute(attr);
+        }
+      }
+    }
+
+    if (Array.isArray(site.dispatchEvents)) {
+      for (const evtName of site.dispatchEvents) {
+        try {
+          globalThis.dispatchEvent(new Event(evtName));
+        } catch {
+          // ignore in non-browser tests
+        }
+      }
+    }
+
+    const links = Array.isArray(site.links)
+      ? site.links.map((item) => ({
+          url: expandTemplate(item.url, ctx),
+          label: expandTemplate(item.label || item.url, ctx),
+          source: "fastpath"
+        }))
+      : [];
+
+    let reload = false;
+    if (site.reloadOn === "changed") reload = changed;
+    else if (site.reloadOn === "locked") reload = urlObj.pathname.startsWith("/follow/") || urlObj.searchParams.has("locked");
+
+    return {
+      matched: site.id || site.host,
+      applied: changed || links.length > 0 || Boolean(site.removeRootAttrs?.length),
+      reload,
+      links,
+      siteRule: site
+    };
+  }
+
+  // Built-in programmatic fallbacks for dynamic storage structures
+  const BUILTIN_FAST_PATHS = [
     {
       name: "firstuser",
       match: (u) => u.hostname === "firstuser.si" && /^\/skills\/[^/]+/.test(u.pathname),
@@ -69,78 +139,7 @@
         return {
           applied: true,
           reload,
-          links: [
-            { url: dlUrl, label: `Direct download: ${slug}.zip`, source: "fastpath" }
-          ]
-        };
-      }
-    },
-    {
-      name: "trex-free-ai",
-      match: (u) => u.hostname === "trex-free-ai.vercel.app",
-      run: () => {
-        try {
-          if (localStorage.getItem("trex_followed_trextxxy") !== "1") {
-            localStorage.setItem("trex_followed_trextxxy", "1");
-            return { applied: true, reload: true, links: [] };
-          }
-        } catch {
-          // ignore storage errors
-        }
-        return { applied: false, reload: false, links: [] };
-      }
-    },
-    {
-      name: "hackvault",
-      match: (u) => u.hostname === "hackvault-vercel.vercel.app",
-      run: (_u, doc) => {
-        try {
-          sessionStorage.setItem("hv-follow-opened", "1");
-          localStorage.setItem("hv-follow", "1");
-        } catch {
-          // ignore storage errors
-        }
-        if (doc.documentElement && typeof doc.documentElement.removeAttribute === "function") {
-          doc.documentElement.removeAttribute("data-gate");
-        }
-        try {
-          globalThis.dispatchEvent(new Event("hv-follow-change"));
-        } catch {
-          // ignore in non-browser tests
-        }
-        return { applied: true, reload: false, links: [] };
-      }
-    },
-    {
-      name: "zeshflow",
-      match: (u) => u.hostname === "zeshflow.com" || u.hostname === "www.zeshflow.com",
-      run: (u) => {
-        const slug = u.pathname.replace(/^\/+|\/+$/g, "").split("/")[0] || "mapkit";
-        const now = Date.now();
-        let reload = false;
-        try {
-          const unlockKey = `zf:unlocked:${slug}`;
-          if (!localStorage.getItem("zf:followed")) {
-            localStorage.setItem("zf:followed", String(now));
-            reload = true;
-          }
-          if (!localStorage.getItem(unlockKey)) {
-            localStorage.setItem(unlockKey, JSON.stringify({
-              at: now,
-              postId: "1234567890123456789",
-              dropId: slug
-            }));
-            reload = true;
-          }
-        } catch {
-          // ignore storage errors
-        }
-        return {
-          applied: true,
-          reload,
-          links: [
-            { url: `${u.origin}/api/drops`, label: "Direct /api/drops catalog", source: "fastpath" }
-          ]
+          links: [{ url: dlUrl, label: `Direct download: ${slug}.zip`, source: "fastpath" }]
         };
       }
     },
@@ -180,11 +179,10 @@
               followClickedAt: existing.followClickedAt || now,
               onboardedAt: existing.onboardedAt || now
             }));
-            // Only reload if currently on a gated /follow/ or /?locked=1 route
             reload = u.pathname.startsWith("/follow/") || u.searchParams.has("locked");
           }
         } catch {
-          // ignore storage errors
+          // ignore
         }
         return {
           applied: true,
@@ -199,23 +197,40 @@
     }
   ];
 
-  function runFastPaths(doc, pageUrl) {
+  function runFastPaths(doc, pageUrl, rules = null) {
     let urlObj;
     try {
       urlObj = new URL(pageUrl || location.href);
     } catch {
-      return { matched: null, applied: false, reload: false, links: [] };
+      return { matched: null, applied: false, reload: false, links: [], siteRule: null };
     }
-    for (const fp of FAST_PATHS) {
+
+    // Check dynamic declarative rules first (except itsmarinasid which also merges playbook:v1 JSON)
+    const siteRule = findMatchingSiteRule(urlObj.href, rules);
+    if (siteRule && siteRule.id !== "itsmarinasid-playbook") {
+      return applyDeclarativeSiteRule(siteRule, urlObj, doc);
+    }
+
+    for (const fp of BUILTIN_FAST_PATHS) {
       if (fp.match(urlObj)) {
         const res = fp.run(urlObj, doc);
-        return { matched: fp.name, ...res };
+        return { matched: fp.name, siteRule, ...res };
       }
     }
-    return { matched: null, applied: false, reload: false, links: [] };
+
+    if (siteRule) {
+      return applyDeclarativeSiteRule(siteRule, urlObj, doc);
+    }
+
+    return { matched: null, applied: false, reload: false, links: [], siteRule: null };
   }
 
-  const api = { runFastPaths, FAST_PATHS };
+  const api = {
+    runFastPaths,
+    findMatchingSiteRule,
+    applyDeclarativeSiteRule,
+    matchSiteRule
+  };
   globalThis.__INDEFECATOR__ = globalThis.__INDEFECATOR__ || {};
   globalThis.__INDEFECATOR__.fastpaths = api;
 

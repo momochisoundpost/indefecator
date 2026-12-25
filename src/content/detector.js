@@ -63,9 +63,10 @@
     return false;
   }
 
-  function isPriorityHost(hostname) {
+  function isPriorityHost(hostname, customSuffixes) {
     const h = normalizeHost(hostname);
-    return PRIORITY_HOST_SUFFIXES.some((suffix) => h.endsWith(suffix));
+    const list = Array.isArray(customSuffixes) && customSuffixes.length ? customSuffixes : PRIORITY_HOST_SUFFIXES;
+    return list.some((suffix) => h.endsWith(suffix));
   }
 
   function isSocialUrl(urlStr) {
@@ -118,11 +119,19 @@
     return false;
   }
 
+  function extractStatusUrlFromNode(node) {
+    if (!node) return null;
+    const href = (typeof node.getAttribute === "function" ? node.getAttribute("href") : null) || node.href || "";
+    const m = href.match(STATUS_URL_RE);
+    return m ? { url: `https://x.com/${m[1]}/status/${m[2]}`, handle: m[1] } : null;
+  }
+
   /**
    * Computes a confidence score and extracted hints from a document-like object.
    * Accepts a real DOM `Document` or a lightweight test mock.
    */
-  function analyzeDocument(doc, pageUrl) {
+  function analyzeDocument(doc, pageUrl, options = {}) {
+    const { rules = null, siteRule = null } = options;
     const urlObj = (() => {
       try {
         return new URL(pageUrl || (doc.location && doc.location.href) || "https://example.invalid");
@@ -150,9 +159,35 @@
     const reasons = [];
     const handles = new Set();
     let exactStatusUrl = null;
+    let fallbackStatusUrl = null;
     let followLinks = 0;
     let statusInputs = 0;
     let hiddenDestLinks = 0;
+
+    // 0. Prioritize explicit gate post link selectors (prevents hero/footer credit links from winning)
+    const prioritySelectors = [];
+    if (siteRule && siteRule.postLinkSelector) prioritySelectors.push(siteRule.postLinkSelector);
+    prioritySelectors.push(
+      '#open-post-link',
+      'a#post',
+      '#gate a[href*="/status/"]',
+      'form a[href*="/status/"]',
+      '[role="dialog"] a[href*="/status/"]'
+    );
+    if (typeof doc.querySelector === "function") {
+      for (const sel of prioritySelectors) {
+        try {
+          const hit = extractStatusUrlFromNode(doc.querySelector(sel));
+          if (hit) {
+            exactStatusUrl = hit.url;
+            handles.add(hit.handle);
+            break;
+          }
+        } catch {
+          // ignore invalid custom selector
+        }
+      }
+    }
 
     const links = Array.from(doc.querySelectorAll("a[href]"));
     for (const a of links) {
@@ -160,8 +195,15 @@
       if (!href) continue;
 
       const statusMatch = href.match(STATUS_URL_RE);
-      if (statusMatch && !exactStatusUrl) {
-        exactStatusUrl = `https://x.com/${statusMatch[1]}/status/${statusMatch[2]}`;
+      if (statusMatch) {
+        const normalized = `https://x.com/${statusMatch[1]}/status/${statusMatch[2]}`;
+        const aid = (a.id || "").toLowerCase();
+        if (!exactStatusUrl && (aid === "open-post-link" || aid === "post")) {
+          exactStatusUrl = normalized;
+          handles.add(statusMatch[1]);
+        } else if (!fallbackStatusUrl) {
+          fallbackStatusUrl = normalized;
+        }
         handles.add(statusMatch[1]);
       }
 
@@ -241,9 +283,15 @@
     }
 
     // Priority bump for throwaway static hosts commonly used for X slop drops
-    if (isPriorityHost(hostname) && (followLinks > 0 || statusInputs > 0 || handles.size > 0 || hiddenDestLinks > 0)) {
+    const prioritySuffixes = rules && Array.isArray(rules.priorityHosts) ? rules.priorityHosts : PRIORITY_HOST_SUFFIXES;
+    if (isPriorityHost(hostname, prioritySuffixes) && (followLinks > 0 || statusInputs > 0 || handles.size > 0 || hiddenDestLinks > 0)) {
       score += 2;
       reasons.push(`priority_host:${normalizeHost(hostname)}`);
+    }
+
+    if (siteRule) {
+      score += 3;
+      reasons.push(`site_rule:${siteRule.id || "matched"}`);
     }
 
     // Explicit data-gate="closed" attribute (e.g. CSS-hidden .site containers)
@@ -299,6 +347,10 @@
     } else if (scriptHasStepWording) {
       score += 1;
       reasons.push("script_gate_wording");
+    }
+
+    if (!exactStatusUrl && fallbackStatusUrl) {
+      exactStatusUrl = fallbackStatusUrl;
     }
 
     const level = score >= 5 ? "high" : score >= 2 ? "medium" : "none";

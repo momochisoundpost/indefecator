@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Clean and bypass X/Twitter engagement-bait "copy tweet link / follow" unlock gates — without opening X.</strong><br>
-  Chrome / Chromium &amp; Firefox Manifest V3 · Zero dependencies · Zero build step · uBlock Origin–style UI
+  Chrome / Chromium &amp; Firefox Manifest V3 · Dynamic GitHub rules · Local swept history · uBlock Origin–style UI
 </p>
 
 ---
@@ -19,7 +19,7 @@
 
 ## Why These Gates Exist
 
-Viral "free drop / leaked prompt / free AI tool" posts on X routinely funnel visitors to throwaway landing pages (`*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.surge.sh`, `*.web.app`) that demand you **go back to the tweet, copy its link, paste it in a box, and follow an account** before unlocking a link or ZIP file.
+Viral "free drop / leaked prompt / free AI tool" posts on X routinely funnel visitors to throwaway landing pages (`*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.netlify.app`, `*.surge.sh`, `*.web.app`) that demand you **go back to the tweet, copy its link, paste it in a box, and follow an account** before unlocking a link or ZIP file.
 
 None of these sites verify anything with X's API:
 - **Algorithmic farming:** Under X's open-sourced recommendation algorithm, **Share → Copy Link**, **profile visits**, and **follows** carry strong positive ranking weights compared to passive impressions — pushing engagement-bait threads into wider "For You" feeds and inflating creator ad-revenue payouts.
@@ -29,35 +29,66 @@ None of these sites verify anything with X's API:
 
 ## How Indefecator Works
 
-Indefecator runs 100% locally in your browser with zero telemetry, zero remote lists, and zero framework bloat:
+Indefecator runs locally in your browser with zero telemetry, zero remote JS execution, and zero framework bloat:
 
-1. **Heuristic Gate Detector (`src/content/detector.js`)**
-   - Scores pages (including inline `<script>` templates and priority throwaway hosts like `*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.surge.sh`, `*.web.app`) for X follow intents, status-URL inputs, and hidden destination links.
-   - Stays completely dormant on native sites (`x.com`, `twitter.com`, `github.com`, `google.com`, etc.).
-   - **Hybrid mode:** Auto-sweeps on high-confidence gates (`score ≥ 5`), shows a `?` badge on borderline pages (`score 2–4`), and gives you a per-site power toggle + manual **Sweep this page now** trigger in the popup.
-2. **Stage 1 — Hidden Payload Harvester (`src/content/harvester.js`)**
-   - Extracts destination links hidden inside `[hidden]` / `.hidden` / `display:none` containers and inline `<script>` payloads, unhides unlocked sections, and surfaces up to 50 links in the popup (10 inline on the top bar).
-3. **Stage 2 — Tabless Gate Solver (`src/content/solver.js` + `src/injected/neuter-popups.js`)**
-   - Suppresses `x.com` / `twitter.com` popups and tab navigation while still firing React/vanilla click handlers.
-   - Spoofs `blur` → `visibilitychange` → `focus` tab-return events to fool *"Follow and come back here"* traps.
-   - Pulls the required `@handle` or exact tweet URL from the page's own links/`placeholder`, fills React-safe inputs with a synthetic status URL, and uses a `MutationObserver` to click dynamically revealed confirm/unlock buttons.
-4. **Stage 3 — Extensible Site Fast-Paths (`src/content/fastpaths.js`)**
-   - Lightweight shortcuts for known client-side storage templates and unprotected static downloads (e.g. `firstuser.si`, `lucienapps.pages.dev`, `music-vault.surge.sh`, `itsmarinasid.pages.dev`).
+1. **Dynamic GitHub Rules (`rules/rules.json`)**
+   - Automatically syncs declarative site rules and priority hosts from `main/rules/rules.json` every **6 hours** (plus a manual **Update rules now** button in the History & Rules page), with the bundled copy as an offline fallback — so new gate fixes land on the fly without reinstalling the extension.
+2. **Heuristic Gate Detector (`src/content/detector.js`)**
+   - Scores pages (including inline `<script>` templates, `data-gate="closed"`, and priority throwaway hosts) while staying dormant on native sites (`x.com`, `twitter.com`, `github.com`, `google.com`, etc.).
+   - **Hybrid mode:** Auto-sweeps on high-confidence gates (`score ≥ 5`), shows a `?` badge on borderline pages (`score 2–4`), and gives you a per-site power toggle + manual **Sweep this page now** button.
+3. **3-Stage Bypass Pipeline**
+   - **Hidden Payload Harvester (`src/content/harvester.js`)**: Extracts destination links hidden in `[hidden]` / `.hidden` / `.hub-button` / `display:none` containers and inline `<script>` payloads.
+   - **Tabless Gate Solver (`src/content/solver.js` + `src/injected/neuter-popups.js`)**: Strips `href` and blocks navigation on `x.com` / `twitter.com` / `t.co` / `t.me` / `telegram.me` during synthetic clicks, spoofs `blur` → `visibilitychange` → `focus` tab-return events, fills React-safe inputs with the exact gate post URL or a synthetic status URL, and retries delayed server-timestamp confirm buttons automatically.
+   - **Declarative Site Fast-Paths (`src/content/fastpaths.js`)**: Executes per-site recipes from `rules/rules.json` (`localStorage` / `sessionStorage` unlocks, direct catalog/ZIP links, custom timers).
+4. **Local Swept-Link History (`src/history/`)**
+   - Saves the last **200** swept pages and extracted links locally in `chrome.storage.local` with search, JSON export, and one-click clear (open from the clock icon in the popup toolbar).
 
 ## Install
 
-### Chrome / Chromium / Brave / Edge
-1. Clone or download this repository.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the `indefecator/` folder.
+### One-Line Install Scripts (Latest Release)
 
-### Firefox
-1. Run:
-   ```bash
-   node scripts/build-firefox.mjs
-   ```
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select `dist/firefox/manifest.json`.
+Downloads and extracts the latest release ZIP from [GitHub Releases](https://github.com/momochisoundpost/indefecator/releases/latest) cleanly (no admin privileges required; re-run to update).
+
+**Windows (PowerShell):**
+```powershell
+# Chrome / Edge / Brave (default):
+irm https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-windows.ps1 | iex
+
+# Firefox:
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-windows.ps1))) -Browser firefox
+
+# Uninstall:
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-windows.ps1))) -Uninstall
+```
+
+**Linux (Bash):**
+```bash
+# Chrome / Chromium / Brave / Edge:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-linux.sh | bash
+
+# Firefox:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-linux.sh | bash -s -- --browser firefox
+
+# Uninstall:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-linux.sh | bash -s -- --uninstall
+```
+
+**macOS (Bash/Zsh):**
+```bash
+# Chrome / Brave / Edge:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-macos.sh | bash
+
+# Firefox:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-macos.sh | bash -s -- --browser firefox
+
+# Uninstall:
+curl -fsSL https://raw.githubusercontent.com/momochisoundpost/indefecator/main/scripts/install/install-macos.sh | bash -s -- --uninstall
+```
+
+### Manual Install (Zero Build)
+
+- **Chrome / Chromium / Brave / Edge**: Download & unzip `indefecator-chrome-*.zip` (or clone this repo) → open `chrome://extensions` → enable **Developer mode** → **Load unpacked**.
+- **Firefox**: Download & unzip `indefecator-firefox-*.zip` (or run `node scripts/build-firefox.mjs`) → open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on...** → select `manifest.json`.
 
 ## Development & Tests
 
@@ -78,10 +109,10 @@ node scripts/generate-icons.mjs
 Found a new throwaway drop site that slipped past Indefecator — or one that somehow managed to bolt on an "anti-adblocker" / anti-bypass script (highly unlikely given it's almost always vibecoded slop, but miracles happen)?
 
 **[Open an issue](https://github.com/momochisoundpost/indefecator/issues/new)** and drop:
-- The site URL (e.g. `*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.web.app`, `*.surge.sh`, etc.)
+- The site URL (e.g. `*.deed.page`, `*.pages.dev`, `*.vercel.app`, `*.netlify.app`, `*.web.app`, `*.surge.sh`, etc.)
 - Which step stalled or what message it showed (e.g. "not their post", disabled unlock button, anti-bypass nag)
 
-We'll dissect the gate and patch the generic engine or fast-path so it stays broken for good.
+We'll dissect the gate and push a live rule patch to `rules/rules.json`.
 
 ---
 
@@ -89,4 +120,4 @@ We'll dissect the gate and patch the generic engine or fast-path so it stays bro
 
 ## License
 
-[MIT](LICENSE) © 2026 Caitlyn Momochi
+[GNU GPL v3.0 or later](LICENSE) (`GPL-3.0-or-later`) © 2026 Caitlyn Momochi

@@ -7,7 +7,7 @@ const outDir = path.join(root, "dist", "firefox");
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-for (const entry of ["src", "icons", "LICENSE", "README.md"]) {
+for (const entry of ["src", "icons", "rules", "LICENSE", "README.md"]) {
   fs.cpSync(path.join(root, entry), path.join(outDir, entry), { recursive: true });
 }
 

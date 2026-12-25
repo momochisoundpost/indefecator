@@ -7,6 +7,8 @@ const detector = require("../src/content/detector.js");
 const harvester = require("../src/content/harvester.js");
 const solver = require("../src/content/solver.js");
 const fastpaths = require("../src/content/fastpaths.js");
+const background = require("../src/background.js");
+const bundledRules = require("../rules/rules.json");
 
 function makeElement({ tagName = "DIV", id = "", attrs = {}, hidden = false, text = "", href = "", children = [], style = {} } = {}) {
   const allAttrs = { ...attrs };
@@ -398,7 +400,7 @@ test("detector and fastpath handle hackvault data-gate='closed' and 'Yes, I foll
   assert.equal(res.level, "high");
   assert.ok(res.reasons.includes("data_gate_closed"));
 
-  const fp = fastpaths.runFastPaths(doc, "https://hackvault-vercel.vercel.app/");
+  const fp = fastpaths.runFastPaths(doc, "https://hackvault-vercel.vercel.app/", bundledRules);
   assert.equal(fp.matched, "hackvault");
   assert.equal(docEl.getAttribute("data-gate"), null);
 
@@ -407,7 +409,7 @@ test("detector and fastpath handle hackvault data-gate='closed' and 'Yes, I foll
 });
 
 test("fastpaths handles zeshflow.com/mapkit and exposes /api/drops", () => {
-  const res = fastpaths.runFastPaths(makeDoc(), "https://zeshflow.com/mapkit");
+  const res = fastpaths.runFastPaths(makeDoc(), "https://zeshflow.com/mapkit", bundledRules);
   assert.equal(res.matched, "zeshflow");
   assert.equal(res.applied, true);
   assert.equal(res.links[0].url, "https://zeshflow.com/api/drops");
@@ -440,4 +442,77 @@ test("detector and solver handle netlify.app bare @handle follow link inside 'Fo
   solver.solveGates(doc, res);
   assert.equal(followAnchor.clicked, true);
   assert.equal(hrefDuringClick, null);
+});
+
+test("bundled rules/rules.json passes strict schema validation", () => {
+  assert.equal(background.validateRules(bundledRules), true);
+  assert.equal(background.validateRules({ schemaVersion: 2, sites: [] }), false);
+  assert.equal(background.validateRules({ schemaVersion: 1, sites: [{}] }), false);
+});
+
+test("detector prioritizes #open-post-link over hero credit link on 444-motion-studio.pages.dev", () => {
+  const heroCredit = makeElement({ tagName: "A", href: "https://x.com/Leo_Elory/status/2135137966590984366", text: "Credit" });
+  const gatePost = makeElement({ tagName: "A", id: "open-post-link", href: "https://x.com/m4lkxx/status/2136069562949050505", text: "Open the post" });
+  const doc = {
+    body: { innerText: "Unlock the skill and all 18 prompts", textContent: "Unlock the skill and all 18 prompts" },
+    scripts: [],
+    querySelector(sel) {
+      if (sel === "#open-post-link") return gatePost;
+      return null;
+    },
+    querySelectorAll(sel) {
+      if (sel === "a[href]") return [heroCredit, gatePost];
+      if (sel.includes('input[type="url"]')) {
+        return [makeElement({ tagName: "INPUT", attrs: { type: "url", placeholder: "x.com/m4lkxx/status/..." } })];
+      }
+      return [];
+    }
+  };
+  const siteRule = fastpaths.findMatchingSiteRule("https://444-motion-studio.pages.dev/", bundledRules);
+  assert.equal(siteRule.id, "444-motion-studio");
+  const res = detector.analyzeDocument(doc, "https://444-motion-studio.pages.dev/", { rules: bundledRules, siteRule });
+  assert.equal(res.level, "high");
+  assert.equal(res.exactStatusUrl, "https://x.com/m4lkxx/status/2136069562949050505");
+});
+
+test("senyo-labs.xyz/anime-studio matches declarative rule and exposes direct GitHub repo link", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://www.senyo-labs.xyz/anime-studio", bundledRules);
+  assert.equal(res.matched, "senyo-anime-studio");
+  assert.equal(res.siteRule.postLinkSelector, "#post");
+  assert.equal(res.siteRule.awayDelayMs, 5400);
+  assert.equal(res.links[0].url, "https://github.com/seeconever/anime-studio");
+});
+
+test("local history deduplicates rapid re-sweeps and enforces 200-entry cap", () => {
+  let hist = [];
+  const t0 = 1_700_000_000_000;
+  hist = background.appendHistoryEntry(hist, {
+    host: "zeshflow.com",
+    pageUrl: "https://zeshflow.com/mapkit",
+    autoSwept: true,
+    score: 8,
+    links: [{ url: "https://zeshflow.com/api/drops", label: "drops" }]
+  }, t0);
+  // Same URL within 60s merges links instead of duplicating
+  hist = background.appendHistoryEntry(hist, {
+    host: "zeshflow.com",
+    pageUrl: "https://zeshflow.com/mapkit",
+    autoSwept: false,
+    score: 8,
+    links: [{ url: "https://zeshflow.com/files/zeshflow-maps.zip", label: "zip" }]
+  }, t0 + 5000);
+  assert.equal(hist.length, 1);
+  assert.equal(hist[0].links.length, 2);
+
+  // Cap at HISTORY_LIMIT (200)
+  for (let i = 0; i < 220; i++) {
+    hist = background.appendHistoryEntry(hist, {
+      host: `site-${i}.pages.dev`,
+      pageUrl: `https://site-${i}.pages.dev/`,
+      autoSwept: true,
+      score: 6,
+      links: []
+    }, t0 + 100_000 + i * 1000);
+  }
+  assert.equal(hist.length, background.HISTORY_LIMIT);
 });

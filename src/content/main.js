@@ -7,9 +7,12 @@
 
   const RELOAD_GUARD_KEY = "__indefecator_reloaded__";
 
+  let activeRules = null;
+
   const state = {
     origin: location.origin,
     host: location.hostname,
+    pageUrl: location.href,
     enabled: true,
     score: 0,
     level: "none",
@@ -20,15 +23,16 @@
     actions: []
   };
 
-  async function isSiteEnabled() {
+  async function loadContext() {
     try {
-      const resp = await ext.runtime.sendMessage({
-        type: "GET_SITE_STATE",
-        host: state.host
-      });
-      return resp ? resp.enabled !== false : true;
+      const [siteResp, rulesResp] = await Promise.all([
+        ext.runtime.sendMessage({ type: "GET_SITE_STATE", host: state.host }),
+        ext.runtime.sendMessage({ type: "GET_RULES" })
+      ]);
+      state.enabled = siteResp ? siteResp.enabled !== false : true;
+      activeRules = rulesResp && rulesResp.rules ? rulesResp.rules : null;
     } catch {
-      return true;
+      state.enabled = true;
     }
   }
 
@@ -38,6 +42,7 @@
         type: "REPORT_PAGE_STATE",
         state: {
           host: state.host,
+          pageUrl: location.href,
           score: state.score,
           level: state.level,
           reasons: state.reasons,
@@ -53,13 +58,17 @@
   }
 
   function runSweep(isAuto) {
-    const analysis = detector.analyzeDocument(document, location.href);
+    const siteRule = fastpaths.findMatchingSiteRule(location.href, activeRules);
+    const analysis = detector.analyzeDocument(document, location.href, {
+      rules: activeRules,
+      siteRule
+    });
     state.score = analysis.score;
     state.level = analysis.level;
     state.reasons = analysis.reasons;
 
-    // Stage 3: Fast-paths first (may unlock immediately via localStorage)
-    const fp = fastpaths.runFastPaths(document, location.href);
+    // Stage 3: Fast-paths & declarative rules first
+    const fp = fastpaths.runFastPaths(document, location.href, activeRules);
     const mergedLinks = [...(fp.links || [])];
     const actions = [];
     if (fp.matched) actions.push(`fastpath:${fp.matched}`);
@@ -76,7 +85,7 @@
       return state;
     }
 
-    // Stage 1: Harvest hidden payloads (and unhide #s2/#s3/#watch where safe)
+    // Stage 1: Harvest hidden payloads
     const harvested = harvester.harvestHiddenPayloads(document, location.href, { unhide: true });
     for (const item of harvested.links) {
       if (!mergedLinks.some((x) => x.url === item.url)) mergedLinks.push(item);
@@ -85,8 +94,8 @@
       actions.push(`unhid:${harvested.unhidden.join(",")}`);
     }
 
-    // Stage 2: Tabless gate solver
-    const solved = solver.solveGates(document, analysis);
+    // Stage 2: Tabless gate solver (with rule-driven selectors & timer hints)
+    const solved = solver.solveGates(document, analysis, siteRule);
     actions.push(...solved.actions);
 
     state.swept = true;
@@ -106,8 +115,12 @@
   }
 
   async function init() {
-    state.enabled = await isSiteEnabled();
-    const analysis = detector.analyzeDocument(document, location.href);
+    await loadContext();
+    const siteRule = fastpaths.findMatchingSiteRule(location.href, activeRules);
+    const analysis = detector.analyzeDocument(document, location.href, {
+      rules: activeRules,
+      siteRule
+    });
     state.score = analysis.score;
     state.level = analysis.level;
     state.reasons = analysis.reasons;

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Indefecator — History &amp; Rules</title>
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-left">
+        <img class="logo" src="../../icons/icon128.png" alt="Indefecator" width="40" height="40">
+        <div>
+          <h1>Swept History &amp; Rules</h1>
+          <p class="sub">Stored locally in your browser. Rules sync from GitHub every 6 hours.</p>
+        </div>
+      </div>
+      <div class="rules-box">
+        <div class="rules-meta">
+          <span id="rulesVersion">Rules: —</span>
+          <span id="rulesUpdated" class="muted">Not synced yet</span>
+        </div>
+        <button id="updateRulesBtn" class="btn primary" type="button">Update rules now</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="searchInput" class="search" type="search" placeholder="Filter by host, page URL, or extracted link...">
+      <button id="exportBtn" class="btn" type="button">Export JSON</button>
+      <button id="clearBtn" class="btn danger" type="button">Clear history</button>
+    </div>
+
+    <div id="statusMsg" class="status-msg" hidden></div>
+
+    <section id="list" class="list"></section>
+  </div>
+
+  <script src="history.js"></script>
+</body>
+</html>
