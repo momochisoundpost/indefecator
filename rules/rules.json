@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.25.2",
+  "rulesVersion": "2026.12.25.3",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
     ".vercel.app",
     ".netlify.app",
+    ".workers.dev",
     ".surge.sh",
     ".web.app"
   ],
@@ -97,6 +98,12 @@
           "label": "Direct GitHub repo (SKILL.md)"
         }
       ]
+    },
+    {
+      "id": "overhaulscales",
+      "host": "drops.overhaulscales.workers.dev",
+      "followRetryMs": 8500,
+      "reloadOn": "never"
     },
     {
       "id": "doomai",

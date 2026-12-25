@@ -21,6 +21,7 @@
     ".pages.dev",
     ".vercel.app",
     ".netlify.app",
+    ".workers.dev",
     ".surge.sh",
     ".web.app"
   ];
@@ -224,7 +225,7 @@
         handles.add(statusMatch[1]);
       }
 
-      if (/https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/intent\/follow/i.test(href)) {
+      if (/https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/(?:intent\/follow|[^/?#]+\?[^\s"'<>]*_intent=follow)/i.test(href)) {
         followLinks += 1;
         const h = extractHandleFromUrl(href);
         if (h) handles.add(h);

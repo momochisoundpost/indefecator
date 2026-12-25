@@ -180,18 +180,22 @@
     let syntheticUrl = resolveLiveStatusUrl(doc, analysis, siteRule);
     const awayDelayMs = (siteRule && Number(siteRule.awayDelayMs)) || 3700;
     const confirmRetryMs = (siteRule && Number(siteRule.confirmRetryMs)) || 5200;
-    requestPopupSuppression(Math.max(awayDelayMs + 2500, 6500));
+    const followRetryMs = (siteRule && Number(siteRule.followRetryMs)) || 0;
+    requestPopupSuppression(Math.max(awayDelayMs + 2500, followRetryMs + 3500, 6500));
 
-    const clickedAnchors = new WeakSet();
+    const clickedAnchors = new Map(); // anchor -> lastClickTs (supports followRetryMs for fake-first-fail gates)
     const clickSocialAnchors = () => {
+      const now = Date.now();
       const socialAnchors = Array.from(
         doc.querySelectorAll('a[href*="x.com/"], a[href*="twitter.com/"], a[href*="t.me/"], a[href*="telegram.me/"]')
       ).filter((a) => {
-        if (clickedAnchors.has(a) || !isElementVisible(a)) return false;
+        if (!isElementVisible(a)) return false;
+        const lastTs = clickedAnchors.get(a) || 0;
+        if (lastTs && (!followRetryMs || now - lastTs < followRetryMs)) return false;
         const href = a.getAttribute("href") || "";
         const text = (a.textContent || "").trim();
         // Click intent/follow links always; profile/telegram links if labeled follow/visit/join; skip header attribution
-        if (/\/intent\//i.test(href)) return true;
+        if (/\/intent\/|[?&]_intent=follow/i.test(href)) return true;
         if (/\/status\//i.test(href)) return false;
         if (SOCIAL_CLICK_RE.test(text)) return true;
         // Also catch bare "@handle" links inside a "Follow @handle on X" paragraph
@@ -200,7 +204,7 @@
       });
 
       for (const a of socialAnchors) {
-        clickedAnchors.add(a);
+        clickedAnchors.set(a, now);
         clickSocialLinkWithoutNavigating(a);
         // If siteRule enforces a minimum away duration (e.g. 5s on doomai/senyo-labs),
         // wait that full duration between blur and focus so the server doesn't reject "early".
@@ -279,8 +283,11 @@
         setTimeout(() => simulateTabReturn(180), awayDelayMs);
       }
       setTimeout(sweepVisibleControls, confirmRetryMs + 250);
+      if (followRetryMs > 0) {
+        setTimeout(sweepVisibleControls, followRetryMs + 250);
+      }
       setTimeout(sweepVisibleControls, 7400);
-      setTimeout(() => observer.disconnect(), 11000);
+      setTimeout(() => observer.disconnect(), Math.max(11000, followRetryMs + 3500));
     }
 
     return {

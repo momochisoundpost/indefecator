@@ -551,3 +551,27 @@ test("doomai.app matches site-wide rule across all slashes with fixedPostUrl and
     assert.equal(siteRule.awayDelayMs, 5500);
   }
 });
+
+test("detector catches ?_intent=follow on workers.dev (drops.overhaulscales.workers.dev)", () => {
+  const followLink = makeElement({
+    tagName: "A",
+    href: "https://x.com/overhaulscales?_intent=follow",
+    attrs: { target: "_blank" },
+    text: "Follow @overhaulscales"
+  });
+  const doc = makeDoc({
+    links: [followLink],
+    bodyText: "Follow to unlock. Follow @overhaulscales on X to get Vox Animation - Opus 5.6."
+  });
+  const siteRule = fastpaths.findMatchingSiteRule("https://drops.overhaulscales.workers.dev/r/2135659370440737049", bundledRules);
+  assert.equal(siteRule.id, "overhaulscales");
+  assert.equal(siteRule.followRetryMs, 8500);
+
+  const res = detector.analyzeDocument(doc, "https://drops.overhaulscales.workers.dev/r/2135659370440737049", {
+    rules: bundledRules,
+    siteRule
+  });
+  assert.equal(res.level, "high");
+  assert.equal(res.followLinks, 1);
+  assert.ok(res.reasons.some((r) => r.startsWith("priority_host:")));
+});
