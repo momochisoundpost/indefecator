@@ -536,3 +536,9 @@ test("editinghermes.com resolves exact per-slug @LavaMelonEdit tweet URL from ru
   const chargingRes = detector.analyzeDocument(doc, "https://editinghermes.com/charging", { rules: bundledRules, siteRule });
   assert.equal(chargingRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2135291505933758824");
 });
+
+test("compareRulesVersion prefers newer bundled rules over stale cache", () => {
+  assert.ok(background.compareRulesVersion("2026.12.25.1", "2026.12.24.1") > 0);
+  assert.equal(background.compareRulesVersion("2026.12.25.1", "2026.12.25.1"), 0);
+  assert.ok(background.compareRulesVersion("2026.12.24.1", "2026.12.25.1") < 0);
+});

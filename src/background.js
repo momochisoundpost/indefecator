@@ -85,18 +85,33 @@ async function loadBundledRules() {
   }
 }
 
+function compareRulesVersion(a, b) {
+  const pa = String(a || "").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "").split(".").map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
 async function getActiveRules() {
   if (memoryRules) return memoryRules;
-  const data = await ext.storage.local.get([
-    STORAGE_KEYS.cachedRules,
-    STORAGE_KEYS.rulesUpdatedAt,
-    STORAGE_KEYS.rulesSource
+  const [data, bundled] = await Promise.all([
+    ext.storage.local.get([
+      STORAGE_KEYS.cachedRules,
+      STORAGE_KEYS.rulesUpdatedAt,
+      STORAGE_KEYS.rulesSource
+    ]),
+    loadBundledRules()
   ]);
-  if (validateRules(data[STORAGE_KEYS.cachedRules])) {
-    memoryRules = data[STORAGE_KEYS.cachedRules];
+  const cached = validateRules(data[STORAGE_KEYS.cachedRules]) ? data[STORAGE_KEYS.cachedRules] : null;
+
+  if (cached && (!bundled || compareRulesVersion(cached.rulesVersion, bundled.rulesVersion) >= 0)) {
+    memoryRules = cached;
     return memoryRules;
   }
-  const bundled = await loadBundledRules();
   if (bundled) {
     memoryRules = bundled;
     await ext.storage.local.set({
@@ -317,7 +332,8 @@ if (ext && ext.runtime && ext.runtime.onMessage) {
 
 if (ext && ext.runtime && ext.runtime.onInstalled) {
   ext.runtime.onInstalled.addListener(() => {
-    syncRemoteRules(false);
+    memoryRules = null;
+    syncRemoteRules(true);
     if (ext.alarms) {
       ext.alarms.create(RULES_ALARM_NAME, { periodInMinutes: 360 });
     }
@@ -345,5 +361,5 @@ if (ext && ext.tabs && ext.tabs.onRemoved) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { validateRules, appendHistoryEntry, HISTORY_LIMIT };
+  module.exports = { validateRules, appendHistoryEntry, compareRulesVersion, HISTORY_LIMIT };
 }
