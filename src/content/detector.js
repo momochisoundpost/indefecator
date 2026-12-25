@@ -164,7 +164,24 @@
     let statusInputs = 0;
     let hiddenDestLinks = 0;
 
-    // 0. Prioritize explicit gate post link selectors (prevents hero/footer credit links from winning)
+    // 0. Prioritize explicit siteRule fixedPostUrl / postUrlsBySlug, then gate post link selectors
+    if (siteRule) {
+      let rulePostUrl = siteRule.fixedPostUrl || null;
+      if (!rulePostUrl && siteRule.postUrlsBySlug && urlObj) {
+        const slug = urlObj.pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
+        if (slug && siteRule.postUrlsBySlug[slug]) {
+          rulePostUrl = siteRule.postUrlsBySlug[slug];
+        }
+      }
+      if (rulePostUrl) {
+        const rm = String(rulePostUrl).match(STATUS_URL_RE);
+        if (rm) {
+          exactStatusUrl = `https://x.com/${rm[1]}/status/${rm[2]}`;
+          handles.add(rm[1]);
+        }
+      }
+    }
+
     const prioritySelectors = [];
     if (siteRule && siteRule.postLinkSelector) prioritySelectors.push(siteRule.postLinkSelector);
     prioritySelectors.push(
@@ -174,7 +191,7 @@
       'form a[href*="/status/"]',
       '[role="dialog"] a[href*="/status/"]'
     );
-    if (typeof doc.querySelector === "function") {
+    if (!exactStatusUrl && typeof doc.querySelector === "function") {
       for (const sel of prioritySelectors) {
         try {
           const hit = extractStatusUrlFromNode(doc.querySelector(sel));

@@ -7,7 +7,7 @@
   const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
 
   const CONFIRM_BTN_RE =
-    /^(?:unlock(?:\s+everything|\s+now|\s+free)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
+    /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
   const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile))/i;
   const SUBMIT_BTN_RE =
     /(?:unlock|verify|continue|get\s+resources|submit|next|download)/i;
@@ -149,6 +149,13 @@
   }
 
   function resolveLiveStatusUrl(doc, analysis, siteRule) {
+    if (siteRule) {
+      if (siteRule.fixedPostUrl) return siteRule.fixedPostUrl;
+      if (siteRule.postUrlsBySlug && typeof location !== "undefined" && location.pathname) {
+        const slug = location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
+        if (slug && siteRule.postUrlsBySlug[slug]) return siteRule.postUrlsBySlug[slug];
+      }
+    }
     const selectors = [];
     if (siteRule && siteRule.postLinkSelector) selectors.push(siteRule.postLinkSelector);
     selectors.push("#open-post-link", "a#post");

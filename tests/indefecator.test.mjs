@@ -516,3 +516,23 @@ test("local history deduplicates rapid re-sweeps and enforces 200-entry cap", ()
   }
   assert.equal(hist.length, background.HISTORY_LIMIT);
 });
+
+test("editinghermes.com resolves exact per-slug @LavaMelonEdit tweet URL from rules.json", () => {
+  const siteRule = fastpaths.findMatchingSiteRule("https://editinghermes.com/split", bundledRules);
+  assert.equal(siteRule.id, "editinghermes");
+
+  const doc = makeDoc({
+    inputs: [makeElement({ tagName: "INPUT", attrs: { type: "url", id: "eh-tweet-url", placeholder: "x.com/LavaMelonEdit/status/..." } })],
+    bodyText: "Paste the link of the Lava tweet you came from. Unlock Resource"
+  });
+
+  const splitRes = detector.analyzeDocument(doc, "https://editinghermes.com/split", { rules: bundledRules, siteRule });
+  assert.equal(splitRes.level, "high");
+  assert.equal(splitRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2136284577270218820");
+
+  const icebergRes = detector.analyzeDocument(doc, "https://editinghermes.com/iceberg", { rules: bundledRules, siteRule });
+  assert.equal(icebergRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2136193975132344808");
+
+  const chargingRes = detector.analyzeDocument(doc, "https://editinghermes.com/charging", { rules: bundledRules, siteRule });
+  assert.equal(chargingRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2135291505933758824");
+});

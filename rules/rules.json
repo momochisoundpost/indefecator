@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.24.1",
+  "rulesVersion": "2026.12.25.1",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -97,6 +97,23 @@
           "label": "Direct GitHub repo (SKILL.md)"
         }
       ]
+    },
+    {
+      "id": "editinghermes",
+      "host": "editinghermes.com",
+      "matchSubdomains": true,
+      "postUrlsBySlug": {
+        "split": "https://x.com/LavaMelonEdit/status/2136284577270218820",
+        "iceberg": "https://x.com/LavaMelonEdit/status/2136193975132344808",
+        "backup": "https://x.com/LavaMelonEdit/status/2136103371136176311",
+        "20min": "https://x.com/LavaMelonEdit/status/2136012827986944027",
+        "auction": "https://x.com/LavaMelonEdit/status/2135922225131794804",
+        "2027": "https://x.com/LavaMelonEdit/status/2135831620858835214",
+        "outreach": "https://x.com/LavaMelonEdit/status/2135831620858835214",
+        "aimyths": "https://x.com/LavaMelonEdit/status/2135672387622293939",
+        "charging": "https://x.com/LavaMelonEdit/status/2135291505933758824"
+      },
+      "reloadOn": "never"
     },
     {
       "id": "itsmarinasid-playbook",
