@@ -55,9 +55,10 @@
     }
   }
 
-  function simulateTabReturn() {
+  function simulateTabReturn(delayMs = 180) {
+    const wait = Math.min(Math.max(Number(delayMs) || 180, 50), 10000);
     try {
-      globalThis.postMessage([BRIDGE_MAGIC, OP_TAB_RETURN], "*");
+      globalThis.postMessage([BRIDGE_MAGIC, OP_TAB_RETURN, wait], "*");
       if (typeof Event === "function" && typeof globalThis.dispatchEvent === "function") {
         globalThis.dispatchEvent(new Event("blur"));
       }
@@ -75,7 +76,7 @@
         } catch {
           // ignore
         }
-      }, 180);
+      }, wait);
     } catch {
       // ignore in non-browser test environments
     }
@@ -201,7 +202,9 @@
       for (const a of socialAnchors) {
         clickedAnchors.add(a);
         clickSocialLinkWithoutNavigating(a);
-        simulateTabReturn();
+        // If siteRule enforces a minimum away duration (e.g. 5s on doomai/senyo-labs),
+        // wait that full duration between blur and focus so the server doesn't reject "early".
+        simulateTabReturn(siteRule && siteRule.awayDelayMs ? siteRule.awayDelayMs : 180);
         actions.push(`clicked_follow:${a.getAttribute("href")}`);
       }
     };
@@ -272,7 +275,9 @@
       setTimeout(sweepVisibleControls, 1100);
       setTimeout(sweepVisibleControls, 2200);
       setTimeout(sweepVisibleControls, 3200);
-      setTimeout(simulateTabReturn, awayDelayMs);
+      if (!(siteRule && siteRule.awayDelayMs)) {
+        setTimeout(() => simulateTabReturn(180), awayDelayMs);
+      }
       setTimeout(sweepVisibleControls, confirmRetryMs + 250);
       setTimeout(sweepVisibleControls, 7400);
       setTimeout(() => observer.disconnect(), 11000);

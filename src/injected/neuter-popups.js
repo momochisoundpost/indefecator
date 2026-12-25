@@ -33,6 +33,7 @@
     }
 
     if (d[1] === OP_TAB_RETURN) {
+      const delay = Math.min(Math.max(Number(d[2]) || 150, 50), 10000);
       try {
         globalThis.dispatchEvent(new Event("blur"));
         document.dispatchEvent(new Event("visibilitychange"));
@@ -46,7 +47,7 @@
         } catch {
           // ignore
         }
-      }, 150);
+      }, delay);
     }
   });
 

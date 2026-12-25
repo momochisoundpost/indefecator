@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.25.1",
+  "rulesVersion": "2026.12.25.2",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -97,6 +97,15 @@
           "label": "Direct GitHub repo (SKILL.md)"
         }
       ]
+    },
+    {
+      "id": "doomai",
+      "host": "doomai.app",
+      "matchSubdomains": true,
+      "fixedPostUrl": "https://x.com/Mnilax/status/2136234256649400758",
+      "awayDelayMs": 5500,
+      "confirmRetryMs": 6000,
+      "reloadOn": "never"
     },
     {
       "id": "editinghermes",

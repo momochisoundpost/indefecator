@@ -542,3 +542,12 @@ test("compareRulesVersion prefers newer bundled rules over stale cache", () => {
   assert.equal(background.compareRulesVersion("2026.12.25.1", "2026.12.25.1"), 0);
   assert.ok(background.compareRulesVersion("2026.12.24.1", "2026.12.25.1") < 0);
 });
+
+test("doomai.app matches site-wide rule across all slashes with fixedPostUrl and 5.5s awayDelayMs", () => {
+  for (const path of ["/ultra/", "/free-api/", "/jailbreaks/", "/godmode/"]) {
+    const siteRule = fastpaths.findMatchingSiteRule(`https://doomai.app${path}`, bundledRules);
+    assert.equal(siteRule.id, "doomai");
+    assert.equal(siteRule.fixedPostUrl, "https://x.com/Mnilax/status/2136234256649400758");
+    assert.equal(siteRule.awayDelayMs, 5500);
+  }
+});
