@@ -36,6 +36,7 @@
     if (!el || el.hidden) return false;
     if (typeof el.hasAttribute === "function" && el.hasAttribute("hidden")) return false;
     if (el.disabled) return false;
+    if (typeof el.closest === "function" && el.closest('[hidden], .hidden, [inert]')) return false;
     if (typeof globalThis.getComputedStyle === "function" && typeof Element !== "undefined" && el instanceof Element) {
       const cs = globalThis.getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden") return false;

@@ -647,3 +647,27 @@ test("solver fills username gate input and checks confirmFollow checkbox (freeai
   assert.ok(res.actions.includes("filled_username:@indefecator"));
   assert.ok(res.actions.includes("checked_confirm:1"));
 });
+
+test("solver ignores Step 2 controls inside a [hidden] ancestor until unhidden", () => {
+  const hiddenUser = makeElement({
+    tagName: "INPUT",
+    id: "username",
+    attrs: { type: "text", id: "username", placeholder: "@yourusername" }
+  });
+  hiddenUser.closest = (sel) => (sel.includes("[hidden]") ? { hidden: true } : null);
+  const hiddenBtn = makeElement({ tagName: "BUTTON", id: "btn2", text: "Confirm and unlock Step 3" });
+  hiddenBtn.closest = (sel) => (sel.includes("[hidden]") ? { hidden: true } : null);
+
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel.includes('input[type="text"]') && !sel.includes('input[type="url"]')) return [hiddenUser];
+      if (sel === "button") return [hiddenBtn];
+      return [];
+    }
+  };
+  solver.solveGates(doc, { exactStatusUrl: null, handles: ["web3righteous"] });
+  assert.equal(hiddenUser.value, "");
+  assert.equal(hiddenBtn.clicked, false);
+});
