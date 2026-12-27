@@ -679,3 +679,39 @@ test("firstuser.si/skills exposes free skills in Drop Picker and excludes paid s
   assert.ok(res.drops.some((d) => d.title === "Nostalgia POV Films"));
   assert.equal(res.drops.some((d) => /peakd|robox/i.test(d.title)), false);
 });
+
+test("detector and solver handle <textarea id='link'> and 'Get prompts' button (muneeb deed.page)", () => {
+  const follow = makeElement({
+    tagName: "A",
+    id: "follow",
+    href: "https://x.com/intent/follow?screen_name=SHAIKCHOG",
+    attrs: { target: "_blank" },
+    text: "Follow @SHAIKCHOG on X"
+  });
+  const textarea = makeElement({
+    tagName: "TEXTAREA",
+    id: "link",
+    attrs: { id: "link", placeholder: "https://x.com/SHAIKCHOG/status/..." }
+  });
+  const goBtn = makeElement({ tagName: "BUTTON", id: "go", text: "Get prompts" });
+
+  const doc = {
+    body: { innerText: "Follow me, then paste the post you came from", textContent: "Follow me, then paste the post you came from" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel === "a[href]" || sel.includes('a[href*="x.com/"]')) return [follow];
+      if (sel.includes("textarea")) return [textarea];
+      if (sel === "button") return [goBtn];
+      return [];
+    }
+  };
+
+  const res = detector.analyzeDocument(doc, "https://muneeb-animation-prompts-shaikchog.deed.page/", { rules: bundledRules });
+  assert.equal(res.level, "high");
+  assert.equal(res.statusInputs, 1);
+
+  solver.solveGates(doc, res);
+  assert.equal(follow.clicked, true);
+  assert.equal(textarea.value, "https://x.com/SHAIKCHOG/status/1234567890123456789");
+  assert.equal(goBtn.clicked, true);
+});

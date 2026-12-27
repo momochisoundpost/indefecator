@@ -241,7 +241,7 @@
     }
 
     const inputs = Array.from(
-      doc.querySelectorAll('input[type="url"], input[inputmode="url"], input[type="text"], input:not([type])')
+      doc.querySelectorAll('input[type="url"], input[inputmode="url"], input[type="text"], input:not([type]), textarea')
     );
     for (const inp of inputs) {
       const meta = [

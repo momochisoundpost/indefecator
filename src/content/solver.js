@@ -7,10 +7,10 @@
   const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
 
   const CONFIRM_BTN_RE =
-    /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|link|drop)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
+    /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?|access)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
   const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile))/i;
   const SUBMIT_BTN_RE =
-    /(?:unlock|verify|continue|get\s+resources|submit|next|download)/i;
+    /(?:unlock|verify|continue|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?)|submit|next|download)/i;
 
   function buildSyntheticStatusUrl(analysis) {
     if (analysis && analysis.exactStatusUrl) return analysis.exactStatusUrl;
@@ -19,7 +19,10 @@
   }
 
   function setNativeInputValue(input, value) {
-    const proto = globalThis.HTMLInputElement && globalThis.HTMLInputElement.prototype;
+    const isTextarea = input && String(input.tagName || "").toUpperCase() === "TEXTAREA";
+    const proto = isTextarea
+      ? (globalThis.HTMLTextAreaElement && globalThis.HTMLTextAreaElement.prototype)
+      : (globalThis.HTMLInputElement && globalThis.HTMLInputElement.prototype);
     const setter = proto && Object.getOwnPropertyDescriptor(proto, "value")?.set;
     if (setter) {
       setter.call(input, value);
@@ -109,7 +112,7 @@
 
   function findGateInputs(doc) {
     const inputs = Array.from(
-      doc.querySelectorAll('input[type="url"], input[inputmode="url"], input[type="text"], input:not([type])')
+      doc.querySelectorAll('input[type="url"], input[inputmode="url"], input[type="text"], input:not([type]), textarea')
     );
     return inputs.filter((inp) => {
       if (!isElementVisible(inp)) return false;
@@ -120,7 +123,7 @@
         inp.getAttribute("id") || "",
         inp.getAttribute("inputmode") || ""
       ].join(" ");
-      return /(?:x\.com|twitter\.com|status|postlink|unlock-link|post\s+link|paste|url|^gi$)/i.test(meta);
+      return /(?:x\.com|twitter\.com|status|postlink|unlock-link|post\s+link|paste|url|^gi$|^link$)/i.test(meta);
     });
   }
 
