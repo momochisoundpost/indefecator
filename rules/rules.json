@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.27.2",
+  "rulesVersion": "2026.12.27.3",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -442,6 +442,54 @@
         {
           "url": "https://github.com/seeconever/anime-studio",
           "label": "Direct GitHub repo (SKILL.md)"
+        }
+      ]
+    },
+    {
+      "id": "firstuser-skills",
+      "host": "firstuser.si",
+      "matchSubdomains": true,
+      "pathPrefix": "/skills",
+      "reloadOn": "never",
+      "drops": [
+        {
+          "title": "Nostalgia POV Films",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/api/skills/nostalgia-pov-films/download?post=https%3A%2F%2Fx.com%2Fx%2Fstatus%2F1234567890123456789"
+            },
+            {
+              "label": "SKILL.md",
+              "url": "$ORIGIN/skills/nostalgia-pov-films.txt"
+            }
+          ]
+        },
+        {
+          "title": "Zack D Alternative",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/api/skills/zack-d-alternative/download?post=https%3A%2F%2Fx.com%2Fx%2Fstatus%2F1234567890123456789"
+            },
+            {
+              "label": "SKILL.md",
+              "url": "$ORIGIN/skills/zack-d-alternative.txt"
+            }
+          ]
+        },
+        {
+          "title": "Build-Up Shorts",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/api/skills/build-up-shorts/download?post=https%3A%2F%2Fx.com%2Fx%2Fstatus%2F1234567890123456789"
+            },
+            {
+              "label": "SKILL.md",
+              "url": "$ORIGIN/skills/build-up-shorts.txt"
+            }
+          ]
         }
       ]
     },

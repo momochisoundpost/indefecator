@@ -149,6 +149,36 @@ async function scrapeItsMarinaSid() {
   return { id: "itsmarinasid-playbook", drops };
 }
 
+/**
+ * 5. firstuser.si/skills — scrapes SSR HTML for free skills (those exposing /skills/<slug>.txt).
+ * Strictly excludes paid/Pro skills (#buy).
+ */
+async function scrapeFirstUser() {
+  const origin = "https://firstuser.si";
+  const html = await fetchText(`${origin}/skills`);
+  const freeSlugs = Array.from(
+    new Set(Array.from(html.matchAll(/href=["']\/skills\/([a-z0-9-]+)\.txt["']/gi), (m) => m[1]))
+  );
+  if (!freeSlugs.length) return null;
+
+  const dummyPost = encodeURIComponent("https://x.com/x/status/1234567890123456789");
+  const drops = freeSlugs.map((slug) => {
+    const titleRe = new RegExp(`href=["']/skills/${slug}["'][^>]*>([^<]+)<`, "i");
+    const m = html.match(titleRe);
+    const title = m
+      ? m[1].replace(/\s+/g, " ").trim()
+      : slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    return {
+      title,
+      links: [
+        { label: "ZIP", url: `$ORIGIN/api/skills/${slug}/download?post=${dummyPost}` },
+        { label: "SKILL.md", url: `$ORIGIN/skills/${slug}.txt` }
+      ]
+    };
+  });
+  return { id: "firstuser-skills", drops };
+}
+
 function nextRulesVersion(prevVersion) {
   const now = new Date();
   const y = now.getUTCFullYear();
@@ -168,7 +198,8 @@ async function main() {
     ["ladprofit", scrapeLadProfit],
     ["zeshflow", scrapeZeshflow],
     ["lucienapps", scrapeLucienApps],
-    ["itsmarinasid-playbook", scrapeItsMarinaSid]
+    ["itsmarinasid-playbook", scrapeItsMarinaSid],
+    ["firstuser-skills", scrapeFirstUser]
   ];
 
   let changedCount = 0;

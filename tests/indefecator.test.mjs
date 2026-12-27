@@ -671,3 +671,11 @@ test("solver ignores Step 2 controls inside a [hidden] ancestor until unhidden",
   assert.equal(hiddenUser.value, "");
   assert.equal(hiddenBtn.clicked, false);
 });
+
+test("firstuser.si/skills exposes free skills in Drop Picker and excludes paid skills", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://firstuser.si/skills", bundledRules);
+  assert.equal(res.matched, "firstuser-skills");
+  assert.equal(res.drops.length >= 3, true);
+  assert.ok(res.drops.some((d) => d.title === "Nostalgia POV Films"));
+  assert.equal(res.drops.some((d) => /peakd|robox/i.test(d.title)), false);
+});
