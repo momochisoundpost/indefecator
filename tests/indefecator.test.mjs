@@ -753,3 +753,9 @@ test("predictor universally extracts structured drops from arbitrary /api/drops 
   assert.equal(drops[0].links[0].url, "https://newsite.vercel.app/files/alpha.zip");
   assert.equal(drops[1].links[0].url, "https://newsite.vercel.app/files/beta.pdf");
 });
+
+test("opused.pages.dev rule unlocks via localStorage['op-open']='1' and exposes skill.js", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://opused.pages.dev/", bundledRules);
+  assert.equal(res.matched, "opused");
+  assert.equal(res.links[0].url, "https://opused.pages.dev/skill.js");
+});

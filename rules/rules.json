@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.27.4",
+  "rulesVersion": "2026.12.27.5",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -442,6 +442,20 @@
         {
           "url": "https://github.com/seeconever/anime-studio",
           "label": "Direct GitHub repo (SKILL.md)"
+        }
+      ]
+    },
+    {
+      "id": "opused",
+      "host": "opused.pages.dev",
+      "localStorage": {
+        "op-open": "1"
+      },
+      "reloadOn": "changed",
+      "links": [
+        {
+          "url": "$ORIGIN/skill.js",
+          "label": "Raw studio prompt (skill.js)"
         }
       ]
     },
