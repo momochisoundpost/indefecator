@@ -2,7 +2,7 @@
 (() => {
   const ext = globalThis.browser ?? globalThis.chrome;
   const ns = globalThis.__INDEFECATOR__ || {};
-  const { detector, harvester, solver, fastpaths, banner } = ns;
+  const { detector, harvester, predictor, solver, fastpaths, banner } = ns;
   if (!detector || !harvester || !solver || !fastpaths) return;
 
   const RELOAD_GUARD_KEY = "__indefecator_reloaded__";
@@ -136,6 +136,29 @@
     }
 
     reportState();
+
+    // Stage 4: Universal multi-drop prediction for unknown sites with no curated drops[] yet
+    if (drops.length === 0 && predictor && typeof predictor.predictMultiDrops === "function") {
+      predictor.predictMultiDrops(document, location.href).then((predicted) => {
+        if (!Array.isArray(predicted) || predicted.length < 2) return;
+        for (const d of predicted) {
+          for (const item of d.links || []) {
+            if (!state.links.some((x) => x.url === item.url)) {
+              state.links.push({ url: item.url, label: `${d.title} (${item.label})`, source: "predicted" });
+            }
+          }
+        }
+        state.actions.push(`predicted_drops:${predicted.length}`);
+        if (banner) {
+          banner.showBanner(state.links, `Auto-detected ${predicted.length} drops`, { drops: predicted, onSelectDrop });
+          if (typeof banner.showDropPicker === "function") {
+            banner.showDropPicker(predicted, `${state.host} (auto-detected)`, onSelectDrop);
+          }
+        }
+        reportState();
+      }).catch(() => {});
+    }
+
     return state;
   }
 

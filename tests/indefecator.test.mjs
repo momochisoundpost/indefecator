@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const detector = require("../src/content/detector.js");
 const harvester = require("../src/content/harvester.js");
+const predictor = require("../src/content/predictor.js");
 const solver = require("../src/content/solver.js");
 const fastpaths = require("../src/content/fastpaths.js");
 const background = require("../src/background.js");
@@ -724,4 +725,31 @@ test("fuckscales.com rule exposes all 9 drops with in-page unlockValue and direc
   assert.ok(blender);
   assert.equal(blender.unlockValue, "BLENDER");
   assert.ok(blender.links.some((l) => l.url.endsWith("/drops/scales-blender-mcp.zip")));
+});
+
+test("predictor universally groups multi-drops from unknown db.js/kits.js scripts without per-site rules", () => {
+  const sampleJs = `
+    window.CATALOG = {
+      a: { file: "kits/viral-hooks-kit-1a2b3c4d5e.zip", guide: "kits/viral-hooks-guide-9f8e7d6c5b.pdf" },
+      b: { file: "drops/blender-rig/blender-rig.zip", pdf: "drops/blender-rig/blender-rig-tutorial.pdf" }
+    };
+  `;
+  const drops = predictor.extractDropsFromText(sampleJs, "https://brandnew-slop.pages.dev");
+  assert.equal(drops.length, 2);
+  assert.equal(drops[0].links.length, 2);
+  assert.equal(drops[1].title, "Blender Rig");
+  assert.equal(drops[1].links.length, 2);
+});
+
+test("predictor universally extracts structured drops from arbitrary /api/drops JSON", () => {
+  const json = {
+    drops: [
+      { id: "alpha", title: "Alpha Kit", files: [{ href: "/files/alpha.zip", label: "ZIP" }] },
+      { id: "beta", title: "Beta Guide", files: [{ href: "/files/beta.pdf", label: "PDF" }] }
+    ]
+  };
+  const drops = predictor.extractDropsFromJson(json, "https://newsite.vercel.app");
+  assert.equal(drops.length, 2);
+  assert.equal(drops[0].links[0].url, "https://newsite.vercel.app/files/alpha.zip");
+  assert.equal(drops[1].links[0].url, "https://newsite.vercel.app/files/beta.pdf");
 });

@@ -55,6 +55,7 @@
       "js": [
         "src/content/detector.js",
         "src/content/harvester.js",
+        "src/content/predictor.js",
         "src/content/solver.js",
         "src/content/fastpaths.js",
         "src/content/banner.js",
