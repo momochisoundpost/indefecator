@@ -179,6 +179,47 @@ async function scrapeFirstUser() {
   return { id: "firstuser-skills", drops };
 }
 
+/**
+ * 6. fuckscales.com — parses /db.js drops safely without eval.
+ */
+async function scrapeFuckScales() {
+  const origin = "https://www.fuckscales.com";
+  const text = await fetchText(`${origin}/db.js?t=${Date.now()}`);
+  const drops = [];
+  // Split roughly by top-level drop keys inside drops: { ... }
+  const blockRe = /["']([a-z0-9-]+)["']\s*:\s*\{([\s\S]*?)(?=\n    ["'][a-z0-9-]+["']\s*:\s*\{|\n  \}\s*\n\};)/gi;
+  let m;
+  while ((m = blockRe.exec(text)) !== null) {
+    const body = m[2];
+    const titleM = body.match(/\btitle\s*:\s*["']([^"']+)["']/);
+    if (!titleM) continue;
+    const linkM = body.match(/https?:\/\/(?:x|twitter)\.com\/fuckscales\/status\/\d+/i);
+    const kwM = body.match(/\bkeywords\s*:\s*\[([^\]]+)\]/);
+    let unlockValue = linkM ? linkM[0] : null;
+    if (!unlockValue && kwM) {
+      const firstKw = kwM[1].match(/["']([^"']+)["']/);
+      if (firstKw) unlockValue = firstKw[1];
+    }
+
+    const fileMatches = Array.from(body.matchAll(/\b(?:href|file|url)\s*:\s*["'](drops\/[^"']+)["']/gi));
+    const seen = new Set();
+    const links = [];
+    for (const fm of fileMatches) {
+      const rel = fm[1];
+      if (seen.has(rel)) continue;
+      seen.add(rel);
+      const label = /\.zip$/i.test(rel) ? "ZIP" : /\.pdf$/i.test(rel) ? "PDF" : /\.md$/i.test(rel) ? "MD" : "File";
+      links.push({ label, url: toTemplateUrl(rel, origin) });
+    }
+    if (links.length > 0) {
+      const entry = { title: titleM[1], links };
+      if (unlockValue) entry.unlockValue = unlockValue;
+      drops.push(entry);
+    }
+  }
+  return drops.length ? { id: "fuckscales", drops } : null;
+}
+
 function nextRulesVersion(prevVersion) {
   const now = new Date();
   const y = now.getUTCFullYear();
@@ -199,7 +240,8 @@ async function main() {
     ["zeshflow", scrapeZeshflow],
     ["lucienapps", scrapeLucienApps],
     ["itsmarinasid-playbook", scrapeItsMarinaSid],
-    ["firstuser-skills", scrapeFirstUser]
+    ["firstuser-skills", scrapeFirstUser],
+    ["fuckscales", scrapeFuckScales]
   ];
 
   let changedCount = 0;

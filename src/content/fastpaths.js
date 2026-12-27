@@ -92,6 +92,7 @@
     const drops = Array.isArray(site.drops)
       ? site.drops.map((d) => ({
           title: expandTemplate(d.title || "Drop", ctx),
+          unlockValue: d.unlockValue ? expandTemplate(d.unlockValue, ctx) : null,
           links: Array.isArray(d.links)
             ? d.links.map((item) => ({
                 url: expandTemplate(item.url, ctx),

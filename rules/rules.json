@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.27.3",
+  "rulesVersion": "2026.12.27.4",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -442,6 +442,86 @@
         {
           "url": "https://github.com/seeconever/anime-studio",
           "label": "Direct GitHub repo (SKILL.md)"
+        }
+      ]
+    },
+    {
+      "id": "fuckscales",
+      "host": "fuckscales.com",
+      "matchSubdomains": true,
+      "reloadOn": "never",
+      "drops": [
+        {
+          "title": "The cutaway build kit",
+          "unlockValue": "https://x.com/fuckscales/status/2133207020492992579",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/cutaway-build/cutaway-build.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/cutaway-build/cutaway-build-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The street scam kit",
+          "unlockValue": "https://x.com/fuckscales/status/2132434998837797366",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/street-scam/street-scam.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/street-scam/street-scam-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The motion design studio kit",
+          "unlockValue": "https://x.com/fuckscales/status/2132183300810899641",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/motion-design-studio/motion-design-studio.zip" }
+          ]
+        },
+        {
+          "title": "The trick explainer kit",
+          "unlockValue": "https://x.com/fuckscales/status/2132070994902749263",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/trick-explainer/trick-explainer.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/trick-explainer/trick-explainer-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The 3D POV story kit",
+          "unlockValue": "https://x.com/fuckscales/status/2131810880660840745",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/pov-story/pov-story.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/pov-story/pov-story-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The doc explainer kit",
+          "unlockValue": "https://x.com/fuckscales/status/2131701884465668188",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/doc-explainer/doc-explainer.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/doc-explainer/doc-explainer-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The map explainer kit",
+          "unlockValue": "https://x.com/fuckscales/status/2131421878413603262",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/map-explainer/map-explainer.zip" },
+            { "label": "PDF", "url": "$ORIGIN/drops/map-explainer/map-explainer-tutorial.pdf" }
+          ]
+        },
+        {
+          "title": "The self-install reel kit",
+          "unlockValue": "https://x.com/fuckscales/status/2130756786621980993",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/drops/self-install-reel/self-install-reel-kit.zip" }
+          ]
+        },
+        {
+          "title": "fuckscales x Blender MCP (All-in-One Kit)",
+          "unlockValue": "BLENDER",
+          "links": [
+            { "label": "SKILL.md", "url": "$ORIGIN/drops/fuckscales-blender.md" },
+            { "label": "MCP ZIP", "url": "$ORIGIN/drops/scales-blender-mcp.zip" },
+            { "label": "Recipes PDF", "url": "$ORIGIN/drops/shot-library.pdf" },
+            { "label": "Shot Book PDF", "url": "$ORIGIN/drops/blender-shot-book.pdf" }
+          ]
         }
       ]
     },

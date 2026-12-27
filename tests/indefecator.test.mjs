@@ -715,3 +715,13 @@ test("detector and solver handle <textarea id='link'> and 'Get prompts' button (
   assert.equal(textarea.value, "https://x.com/SHAIKCHOG/status/1234567890123456789");
   assert.equal(goBtn.clicked, true);
 });
+
+test("fuckscales.com rule exposes all 9 drops with in-page unlockValue and direct download links", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://www.fuckscales.com/", bundledRules);
+  assert.equal(res.matched, "fuckscales");
+  assert.equal(res.drops.length, 9);
+  const blender = res.drops.find((d) => /blender/i.test(d.title));
+  assert.ok(blender);
+  assert.equal(blender.unlockValue, "BLENDER");
+  assert.ok(blender.links.some((l) => l.url.endsWith("/drops/scales-blender-mcp.zip")));
+});

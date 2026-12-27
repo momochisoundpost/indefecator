@@ -8,7 +8,7 @@
   let pickerHostEl = null;
   let pickerShadow = null;
 
-  function showDropPicker(drops, siteLabel) {
+  function showDropPicker(drops, siteLabel, onSelectDrop = null) {
     if (!document.body || !Array.isArray(drops) || drops.length === 0) return;
 
     if (!pickerHostEl || !pickerHostEl.isConnected) {
@@ -102,6 +102,18 @@
       a.dl:hover { background: #1d4ed8; }
       a.dl.alt { background: #2d2d39; color: #dce4f7; border: 1px solid #404052; }
       a.dl.alt:hover { background: #383847; }
+      button.unlock-drop {
+        padding: 4px 8px;
+        background: #15803d;
+        color: #ffffff;
+        border: none;
+        border-radius: 3px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.unlock-drop:hover { background: #166534; }
       .empty { padding: 16px; text-align: center; color: #90909e; }
     `;
 
@@ -170,9 +182,18 @@
 
         const btns = document.createElement("div");
         btns.className = "btns";
+        if (drop.unlockValue && typeof onSelectDrop === "function") {
+          const uBtn = document.createElement("button");
+          uBtn.className = "unlock-drop";
+          uBtn.type = "button";
+          uBtn.textContent = "Unlock";
+          uBtn.title = "Unlock this drop in-page to view its setup instructions";
+          uBtn.addEventListener("click", () => onSelectDrop(drop));
+          btns.appendChild(uBtn);
+        }
         (drop.links || []).forEach((item, idx) => {
           const a = document.createElement("a");
-          a.className = idx === 0 ? "dl" : "dl alt";
+          a.className = (!drop.unlockValue && idx === 0) ? "dl" : "dl alt";
           a.href = item.url;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
@@ -192,7 +213,7 @@
   }
 
   function showBanner(links, statusText, options = {}) {
-    const { drops = [] } = options;
+    const { drops = [], onSelectDrop = null } = options;
     if (!document.body || (!links?.length && !statusText && !drops.length)) return;
 
     if (!hostEl || !hostEl.isConnected) {
@@ -280,7 +301,7 @@
       pickBtn.className = "pick-btn";
       pickBtn.type = "button";
       pickBtn.textContent = `Pick a drop (${drops.length})`;
-      pickBtn.addEventListener("click", () => showDropPicker(drops, location.hostname));
+      pickBtn.addEventListener("click", () => showDropPicker(drops, location.hostname, onSelectDrop));
       bar.appendChild(pickBtn);
     } else if (links && links.length) {
       const wrap = document.createElement("div");

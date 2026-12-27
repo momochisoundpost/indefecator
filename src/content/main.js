@@ -107,15 +107,31 @@
     state.links = mergedLinks;
     state.actions = actions;
 
+    const onSelectDrop = (drop) => {
+      if (!drop || !drop.unlockValue) return;
+      // If the page is already showing another unlocked drop, click "Use another link" first
+      const resetBtns = Array.from(document.querySelectorAll("button, a"));
+      for (const b of resetBtns) {
+        if (/use\s+another\s+link/i.test((b.textContent || "").trim())) {
+          b.click();
+          break;
+        }
+      }
+      setTimeout(() => {
+        const dropRule = { ...(siteRule || {}), fixedPostUrl: drop.unlockValue };
+        solver.solveGates(document, analysis, dropRule);
+      }, 60);
+    };
+
     if (banner && (drops.length > 0 || mergedLinks.length > 0 || actions.length > 0)) {
       const label = drops.length > 0
         ? `Found ${drops.length} drops`
         : mergedLinks.length > 0
           ? `Swept ${mergedLinks.length} link(s)`
           : "Gate bypassed";
-      banner.showBanner(mergedLinks, label, { drops });
+      banner.showBanner(mergedLinks, label, { drops, onSelectDrop });
       if (drops.length > 0 && typeof banner.showDropPicker === "function") {
-        banner.showDropPicker(drops, state.host);
+        banner.showDropPicker(drops, state.host, onSelectDrop);
       }
     }
 
