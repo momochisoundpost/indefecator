@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.27.1",
+  "rulesVersion": "2026.12.27.2",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -31,6 +31,161 @@
         {
           "url": "$ORIGIN/drops.json",
           "label": "Direct /drops.json catalog"
+        }
+      ],
+      "drops": [
+        {
+          "title": "The Chalk Run animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/chalk-run.zip"
+            }
+          ]
+        },
+        {
+          "title": "The 3D map explainer skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/3d-map-explainer.zip"
+            }
+          ]
+        },
+        {
+          "title": "The paper collage explainer skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/paper-collage-explainer.zip"
+            }
+          ]
+        },
+        {
+          "title": "The Kurzgesagt-style animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/kurzgesagt-style-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The TikTok slideshow skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/tiktok-slideshow.zip"
+            }
+          ]
+        },
+        {
+          "title": "The 3D diorama animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/3d-diorama-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The AI podcast clips skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/ai-podcast-clips.zip"
+            }
+          ]
+        },
+        {
+          "title": "The AI UGC video skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/ai-ugc-videos.zip"
+            }
+          ]
+        },
+        {
+          "title": "The AI short film skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/ai-short-film.zip"
+            }
+          ]
+        },
+        {
+          "title": "The Zack D Films-style animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/zack-d-films-style-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The “In This Town” video skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/in-this-town.zip"
+            }
+          ]
+        },
+        {
+          "title": "The stickman animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/stickman-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The muscle anatomy animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/muscle-anatomy-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The talking organs animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/talking-organs-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The Pixar-style animation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/pixar-style-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The before-and-after transformation skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/before-and-after-transformation.zip"
+            }
+          ]
+        },
+        {
+          "title": "The viral app formats skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/viral-app-formats.zip"
+            }
+          ]
         }
       ]
     },
@@ -73,6 +228,197 @@
           "url": "$ORIGIN/api/drops",
           "label": "Direct /api/drops catalog"
         }
+      ],
+      "drops": [
+        {
+          "title": "Zeshan x Claude: CartoonStory",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/prompt.txt"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Kurzgesagt",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/flat-science-animation.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zeshan x Claude: MindsetSkill",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/stick-figure-mindset-shorts.skill"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: FreeAiVideo",
+          "links": [
+            {
+              "label": "Link To the Website.",
+              "url": "https://theresanaiforthat.com/"
+            }
+          ]
+        },
+        {
+          "title": "Zeshan x Claude: HorrorAnimation",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/horror-animation-playbook-zeshflow.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Bru3d Skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/bruh3d-zeshflow.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zeshx Claude: Animation opus 5.6",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/style-guide.md"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: ADs Skill Opus 5.6",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/skill-2.md"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Mitsi Studio",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/mitsi-studio-zeshflow.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Code Drawn Shorts",
+          "links": [
+            {
+              "label": "PDF",
+              "url": "$ORIGIN/files/zeshflow-code-drawn-shorts-playbook.pdf"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Gpt 6.3 Astra",
+          "links": [
+            {
+              "label": "Link to the Website",
+              "url": "https://miniapps.ai/gpt-6-astra"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Vox Map",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/zeshflow-vox-maps.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: In this Town Roblox",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/in-this-town-zeshflow.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: FreeGemini 1 year",
+          "links": [
+            {
+              "label": "Link to the Google Page",
+              "url": "https://one.google.com/ai-student?g1_landing_page=75"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: RicksClips KIT",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/ricksclips-zesh1.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Cinematic 3D Cutaways",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/zeshflow-mildlyelsewhere-kit.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zeshflow x Claude: Map Kit",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/zeshflow-maps.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: Zelva Kit",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/files/zeshflow-zelva-kit.zip"
+            }
+          ]
+        },
+        {
+          "title": "Zesh x Claude: FernStyle KIT",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/fern-style-zeshflow.rar"
+            }
+          ]
+        },
+        {
+          "title": "ZeshFlow x Claude: Minecraft blender Skill",
+          "links": [
+            {
+              "label": "Download The Skill.",
+              "url": "$ORIGIN/files/zesh-minecraft-blender.md"
+            }
+          ]
+        },
+        {
+          "title": "Zeshflow x Claude: 8BitScience SKill",
+          "links": [
+            {
+              "label": "Download the files",
+              "url": "$ORIGIN/files/skill.md"
+            }
+          ]
+        }
       ]
     },
     {
@@ -108,59 +454,98 @@
         {
           "title": "Google Flow Kit",
           "links": [
-            { "label": "ZIP", "url": "$ORIGIN/kits/google-flow-kit-5af27cfc7b.zip" },
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/google-flow-guide-da62f8897c.pdf" }
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/kits/google-flow-kit-5af27cfc7b.zip"
+            },
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/google-flow-guide-da62f8897c.pdf"
+            }
           ]
         },
         {
           "title": "Ad Ripper Kit",
           "links": [
-            { "label": "ZIP", "url": "$ORIGIN/kits/ad-ripper-kit-30f5fe96c5.zip" },
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/ad-ripper-guide-e82030244f.pdf" }
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/kits/ad-ripper-kit-30f5fe96c5.zip"
+            },
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/ad-ripper-guide-e82030244f.pdf"
+            }
           ]
         },
         {
           "title": "Drama Director Kit",
           "links": [
-            { "label": "ZIP", "url": "$ORIGIN/kits/drama-director-kit-c940519730.zip" },
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/drama-director-guide-9a9216eb98.pdf" }
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/kits/drama-director-kit-c940519730.zip"
+            },
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/drama-director-guide-9a9216eb98.pdf"
+            }
           ]
         },
         {
           "title": "Faceless Explainer Kit",
           "links": [
-            { "label": "ZIP", "url": "$ORIGIN/kits/faceless-explainer-kit-5273cefa8a.zip" },
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/faceless-explainer-guide-f123370e2c.pdf" }
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/kits/faceless-explainer-kit-5273cefa8a.zip"
+            },
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/faceless-explainer-guide-f123370e2c.pdf"
+            }
           ]
         },
         {
           "title": "Zelva-Style Story Shorts",
           "links": [
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/zelva-shorts-guide-4a87be3715.pdf" }
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/zelva-shorts-guide-4a87be3715.pdf"
+            }
           ]
         },
         {
           "title": "Coded Ad Kit",
           "links": [
-            { "label": "ZIP", "url": "$ORIGIN/kits/coded-ad-kit-fcd7808018.zip" }
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/kits/coded-ad-kit-fcd7808018.zip"
+            }
           ]
         },
         {
           "title": "The Format Library",
           "links": [
-            { "label": "Open", "url": "https://whop.com/ladprofit-formats/ladprofit-format-library/" }
+            {
+              "label": "Open",
+              "url": "https://whop.com/ladprofit-formats/ladprofit-format-library/"
+            }
           ]
         },
         {
           "title": "Muse 2 AI UGC Prompting Guide",
           "links": [
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/muse2-guide-70e74795f3.pdf" }
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/muse2-guide-70e74795f3.pdf"
+            }
           ]
         },
         {
           "title": "Ad Research Pipeline Guide",
           "links": [
-            { "label": "Guide PDF", "url": "$ORIGIN/kits/ad-research-guide-193d362f62.pdf" }
+            {
+              "label": "Guide PDF",
+              "url": "$ORIGIN/kits/ad-research-guide-193d362f62.pdf"
+            }
           ]
         }
       ]
@@ -194,12 +579,12 @@
       "host": "editinghermes.com",
       "matchSubdomains": true,
       "postUrlsBySlug": {
+        "2027": "https://x.com/LavaMelonEdit/status/2135831620858835214",
         "split": "https://x.com/LavaMelonEdit/status/2136284577270218820",
         "iceberg": "https://x.com/LavaMelonEdit/status/2136193975132344808",
         "backup": "https://x.com/LavaMelonEdit/status/2136103371136176311",
         "20min": "https://x.com/LavaMelonEdit/status/2136012827986944027",
         "auction": "https://x.com/LavaMelonEdit/status/2135922225131794804",
-        "2027": "https://x.com/LavaMelonEdit/status/2135831620858835214",
         "outreach": "https://x.com/LavaMelonEdit/status/2135831620858835214",
         "aimyths": "https://x.com/LavaMelonEdit/status/2135672387622293939",
         "charging": "https://x.com/LavaMelonEdit/status/2135291505933758824"

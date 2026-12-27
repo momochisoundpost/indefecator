@@ -1,0 +1,43 @@
+name: Daily Multi-Drop Watchdog
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run multi-drop watchdog
+        run: node scripts/watchdog.mjs
+
+      - name: Validate rules and run unit tests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('rules/rules.json','utf8'))"
+          node --test tests/*.test.mjs
+
+      - name: Commit and push live rule patch if changed
+        run: |
+          if git diff --quiet rules/rules.json; then
+            echo "No new drops found."
+            exit 0
+          fi
+          git config user.name "indefecator-watchdog[bot]"
+          git config user.email "indefecator-watchdog[bot]@users.noreply.github.com"
+          git add rules/rules.json
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('rules/rules.json','utf8')).rulesVersion)")
+          git commit -m "chore(rules): watchdog live-patch v${VERSION}"
+          git push origin HEAD:main
