@@ -123,6 +123,46 @@
     });
   }
 
+  function findUsernameInputs(doc) {
+    const inputs = Array.from(
+      doc.querySelectorAll('input[type="text"], input:not([type])')
+    );
+    return inputs.filter((inp) => {
+      if (!isElementVisible(inp)) return false;
+      const meta = [
+        inp.getAttribute("placeholder") || "",
+        inp.getAttribute("aria-label") || "",
+        inp.getAttribute("name") || "",
+        inp.getAttribute("id") || ""
+      ].join(" ");
+      return /(?:@?your\s*username|x\s*username|twitter\s*username|twitter\s*handle|@handle|\busername\b)/i.test(meta)
+        && !/(?:http|x\.com|twitter\.com|status|url|email|password|search)/i.test(meta);
+    });
+  }
+
+  function checkConfirmCheckboxes(doc) {
+    const boxes = Array.from(doc.querySelectorAll('input[type="checkbox"]'));
+    let checked = 0;
+    for (const box of boxes) {
+      if (!isElementVisible(box) || box.checked) continue;
+      const meta = [
+        box.getAttribute("id") || "",
+        box.getAttribute("name") || "",
+        (box.parentElement && (box.parentElement.textContent || "")) || ""
+      ].join(" ");
+      if (/(?:confirm|follow|followed|repost|subscribe|join)/i.test(meta)) {
+        box.checked = true;
+        if (typeof box.click === "function") {
+          box.checked = false; // let click() toggle it cleanly & fire change/click handlers
+          box.click();
+          if (!box.checked) box.checked = true;
+        }
+        checked += 1;
+      }
+    }
+    return checked;
+  }
+
   function submitAroundInput(input, doc) {
     const form = input.closest && input.closest("form");
     if (form) {
@@ -241,6 +281,19 @@
           actions.push(`filled_late_input:${syntheticUrl}`);
           submitAroundInput(inp, doc);
         }
+      }
+
+      const userInputs = findUsernameInputs(doc);
+      for (const inp of userInputs) {
+        if (!inp.value) {
+          setNativeInputValue(inp, "@indefecator");
+          actions.push("filled_username:@indefecator");
+        }
+      }
+
+      const checkedBoxes = checkConfirmCheckboxes(doc);
+      if (checkedBoxes > 0) {
+        actions.push(`checked_confirm:${checkedBoxes}`);
       }
 
       const now = Date.now();

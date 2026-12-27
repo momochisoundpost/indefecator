@@ -612,3 +612,38 @@ test("ladprofit.com rule exposes all 9 structured drops and 13 direct download l
   assert.equal(res.drops[0].links[1].url, "https://ladprofit.com/kits/google-flow-guide-da62f8897c.pdf");
   assert.equal(res.links.length, 13);
 });
+
+test("solver fills username gate input and checks confirmFollow checkbox (freeaidramas.deed.page)", () => {
+  const userInp = makeElement({
+    tagName: "INPUT",
+    id: "username",
+    attrs: { type: "text", id: "username", placeholder: "@yourusername" }
+  });
+  const cb = makeElement({
+    tagName: "INPUT",
+    id: "confirmFollow",
+    attrs: { type: "checkbox", id: "confirmFollow" }
+  });
+  cb.checked = false;
+  cb.parentElement = { textContent: "I confirm that I have followed @web3righteous on X." };
+  cb.click = function () { this.checked = !this.checked; this.clicked = true; };
+  const submitBtn = makeElement({ tagName: "BUTTON", id: "btn2", text: "Confirm and unlock Step 3" });
+
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel.includes('input[type="checkbox"]')) return [cb];
+      if (sel.includes('input[type="text"]') && !sel.includes('input[type="url"]')) return [userInp];
+      if (sel === "button") return [submitBtn];
+      return [];
+    }
+  };
+
+  const res = solver.solveGates(doc, { exactStatusUrl: null, handles: ["web3righteous"] });
+  assert.equal(userInp.value, "@indefecator");
+  assert.equal(cb.checked, true);
+  assert.equal(submitBtn.clicked, true);
+  assert.ok(res.actions.includes("filled_username:@indefecator"));
+  assert.ok(res.actions.includes("checked_confirm:1"));
+});
