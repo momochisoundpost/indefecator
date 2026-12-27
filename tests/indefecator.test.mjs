@@ -601,3 +601,14 @@ test("detector extracts handle from placeholder and newest bare snowflake ID fro
   assert.ok(res.handles.includes("flxrnc"));
   assert.equal(res.exactStatusUrl, "https://x.com/flxrnc/status/2136555000111222333");
 });
+
+test("ladprofit.com rule exposes all 9 structured drops and 13 direct download links", () => {
+  const res = fastpaths.runFastPaths(makeDoc(), "https://ladprofit.com/", bundledRules);
+  assert.equal(res.matched, "ladprofit");
+  assert.equal(res.applied, true);
+  assert.equal(res.drops.length, 9);
+  assert.equal(res.drops[0].title, "Google Flow Kit");
+  assert.equal(res.drops[0].links[0].url, "https://ladprofit.com/kits/google-flow-kit-5af27cfc7b.zip");
+  assert.equal(res.drops[0].links[1].url, "https://ladprofit.com/kits/google-flow-guide-da62f8897c.pdf");
+  assert.equal(res.links.length, 13);
+});

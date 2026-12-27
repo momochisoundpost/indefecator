@@ -94,20 +94,29 @@
       actions.push(`unhid:${harvested.unhidden.join(",")}`);
     }
 
-    // Stage 2: Tabless gate solver (with rule-driven selectors & timer hints)
-    const solved = solver.solveGates(document, analysis, siteRule);
-    actions.push(...solved.actions);
+    const drops = Array.isArray(fp.drops) ? fp.drops : [];
+
+    // Stage 2: Tabless gate solver (skip if structured drops already surfaced directly)
+    if (drops.length === 0) {
+      const solved = solver.solveGates(document, analysis, siteRule);
+      actions.push(...solved.actions);
+    }
 
     state.swept = true;
     state.autoSwept = isAuto;
     state.links = mergedLinks;
     state.actions = actions;
 
-    if (banner && (mergedLinks.length > 0 || actions.length > 0)) {
-      const label = mergedLinks.length > 0
-        ? `Swept ${mergedLinks.length} link(s)`
-        : "Gate bypassed";
-      banner.showBanner(mergedLinks, label);
+    if (banner && (drops.length > 0 || mergedLinks.length > 0 || actions.length > 0)) {
+      const label = drops.length > 0
+        ? `Found ${drops.length} drops`
+        : mergedLinks.length > 0
+          ? `Swept ${mergedLinks.length} link(s)`
+          : "Gate bypassed";
+      banner.showBanner(mergedLinks, label, { drops });
+      if (drops.length > 0 && typeof banner.showDropPicker === "function") {
+        banner.showDropPicker(drops, state.host);
+      }
     }
 
     reportState();

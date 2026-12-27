@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.25.4",
+  "rulesVersion": "2026.12.27.1",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -96,6 +96,72 @@
         {
           "url": "https://github.com/seeconever/anime-studio",
           "label": "Direct GitHub repo (SKILL.md)"
+        }
+      ]
+    },
+    {
+      "id": "ladprofit",
+      "host": "ladprofit.com",
+      "matchSubdomains": true,
+      "reloadOn": "never",
+      "drops": [
+        {
+          "title": "Google Flow Kit",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/kits/google-flow-kit-5af27cfc7b.zip" },
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/google-flow-guide-da62f8897c.pdf" }
+          ]
+        },
+        {
+          "title": "Ad Ripper Kit",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/kits/ad-ripper-kit-30f5fe96c5.zip" },
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/ad-ripper-guide-e82030244f.pdf" }
+          ]
+        },
+        {
+          "title": "Drama Director Kit",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/kits/drama-director-kit-c940519730.zip" },
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/drama-director-guide-9a9216eb98.pdf" }
+          ]
+        },
+        {
+          "title": "Faceless Explainer Kit",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/kits/faceless-explainer-kit-5273cefa8a.zip" },
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/faceless-explainer-guide-f123370e2c.pdf" }
+          ]
+        },
+        {
+          "title": "Zelva-Style Story Shorts",
+          "links": [
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/zelva-shorts-guide-4a87be3715.pdf" }
+          ]
+        },
+        {
+          "title": "Coded Ad Kit",
+          "links": [
+            { "label": "ZIP", "url": "$ORIGIN/kits/coded-ad-kit-fcd7808018.zip" }
+          ]
+        },
+        {
+          "title": "The Format Library",
+          "links": [
+            { "label": "Open", "url": "https://whop.com/ladprofit-formats/ladprofit-format-library/" }
+          ]
+        },
+        {
+          "title": "Muse 2 AI UGC Prompting Guide",
+          "links": [
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/muse2-guide-70e74795f3.pdf" }
+          ]
+        },
+        {
+          "title": "Ad Research Pipeline Guide",
+          "links": [
+            { "label": "Guide PDF", "url": "$ORIGIN/kits/ad-research-guide-193d362f62.pdf" }
+          ]
         }
       ]
     },

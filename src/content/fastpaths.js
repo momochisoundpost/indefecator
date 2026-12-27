@@ -89,6 +89,18 @@
       }
     }
 
+    const drops = Array.isArray(site.drops)
+      ? site.drops.map((d) => ({
+          title: expandTemplate(d.title || "Drop", ctx),
+          links: Array.isArray(d.links)
+            ? d.links.map((item) => ({
+                url: expandTemplate(item.url, ctx),
+                label: expandTemplate(item.label || item.url, ctx)
+              }))
+            : []
+        }))
+      : [];
+
     const links = Array.isArray(site.links)
       ? site.links.map((item) => ({
           url: expandTemplate(item.url, ctx),
@@ -97,15 +109,28 @@
         }))
       : [];
 
+    for (const d of drops) {
+      for (const item of d.links) {
+        if (!links.some((x) => x.url === item.url)) {
+          links.push({
+            url: item.url,
+            label: `${d.title} (${item.label})`,
+            source: "fastpath"
+          });
+        }
+      }
+    }
+
     let reload = false;
     if (site.reloadOn === "changed") reload = changed;
     else if (site.reloadOn === "locked") reload = urlObj.pathname.startsWith("/follow/") || urlObj.searchParams.has("locked");
 
     return {
       matched: site.id || site.host,
-      applied: changed || links.length > 0 || Boolean(site.removeRootAttrs?.length),
+      applied: changed || links.length > 0 || drops.length > 0 || Boolean(site.removeRootAttrs?.length),
       reload,
       links,
+      drops,
       siteRule: site
     };
   }
