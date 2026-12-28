@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.27.5",
+  "rulesVersion": "2026.12.28.1",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -732,6 +732,124 @@
         "charging": "https://x.com/LavaMelonEdit/status/2135291505933758824"
       },
       "reloadOn": "never"
+    },
+    {
+      "id": "landaremotejob-linkedin",
+      "host": "landaremotejob.com",
+      "matchSubdomains": true,
+      "pathPrefix": "/x/",
+      "reloadOn": "never",
+      "skipRedirect": {
+        "url": "https://www.theantijobboard.com/startups/jobs",
+        "label": "Skip LinkedIn prompt",
+        "reason": "No interaction detected — continuing straight to the live job board.",
+        "countdownSec": 5,
+        "cancelOnInteraction": true
+      },
+      "links": [
+        {
+          "url": "https://www.theantijobboard.com/startups/jobs",
+          "label": "Direct Startup Jobs Board"
+        },
+        {
+          "url": "https://www.theantijobboard.com/",
+          "label": "The Anti Job Board"
+        }
+      ]
+    },
+    {
+      "id": "landaremotejob",
+      "host": "landaremotejob.com",
+      "matchSubdomains": true,
+      "exactPath": "/",
+      "reloadOn": "never",
+      "skipRedirect": {
+        "url": "$ORIGIN/x/newest",
+        "label": "Skip X post gate",
+        "reason": "This X post check is a fake 2.6s animation—skipping straight past it.",
+        "countdownSec": 3,
+        "cancelOnInteraction": true,
+        "secondaryUrl": "https://www.theantijobboard.com/startups/jobs",
+        "secondaryLabel": "Skip to jobs"
+      },
+      "links": [
+        {
+          "url": "$ORIGIN/x/newest",
+          "label": "Skip X post gate (/x/newest)"
+        },
+        {
+          "url": "https://www.theantijobboard.com/startups/jobs",
+          "label": "Direct Startup Jobs Board"
+        }
+      ]
+    },
+    {
+      "id": "theantijobboard-x-linkedin",
+      "host": "theantijobboard.com",
+      "matchSubdomains": true,
+      "pathPrefix": "/x/",
+      "reloadOn": "never",
+      "skipRedirect": {
+        "url": "https://www.theantijobboard.com/startups/jobs",
+        "label": "Skip LinkedIn prompt",
+        "reason": "No interaction detected — continuing straight to the live job board.",
+        "countdownSec": 5,
+        "cancelOnInteraction": true
+      },
+      "links": [
+        {
+          "url": "https://www.theantijobboard.com/startups/jobs",
+          "label": "Direct Startup Jobs Board"
+        },
+        {
+          "url": "https://www.theantijobboard.com/",
+          "label": "The Anti Job Board"
+        }
+      ]
+    },
+    {
+      "id": "theantijobboard-x",
+      "host": "theantijobboard.com",
+      "matchSubdomains": true,
+      "exactPath": "/x",
+      "reloadOn": "never",
+      "skipRedirect": {
+        "url": "$ORIGIN/x/newest",
+        "label": "Skip X post gate",
+        "reason": "This X post check is a fake 2.6s animation—skipping straight past it.",
+        "countdownSec": 3,
+        "cancelOnInteraction": true,
+        "secondaryUrl": "https://www.theantijobboard.com/startups/jobs",
+        "secondaryLabel": "Skip to jobs"
+      },
+      "links": [
+        {
+          "url": "$ORIGIN/x/newest",
+          "label": "Skip X post gate (/x/newest)"
+        },
+        {
+          "url": "https://www.theantijobboard.com/startups/jobs",
+          "label": "Direct Startup Jobs Board"
+        }
+      ]
+    },
+    {
+      "id": "indefecator-demo",
+      "host": "momochisoundpost.github.io",
+      "pathPrefix": "/indefecator/demo",
+      "handle": "Y2Karyl",
+      "freshSnowflake": true,
+      "awayDelayMs": 1200,
+      "confirmRetryMs": 1500,
+      "reloadOn": "never",
+      "confirmSweep": {
+        "label": "Live Gate Demo",
+        "reason": "Indefecator detected its own voluntary demo gate. Watch it sweep the follow, tab-wait, and Snowflake check live?",
+        "countdownSec": 5,
+        "actionLabel": "Sweep now",
+        "stayLabel": "Try manually",
+        "cancelOnInteraction": true
+      }
     },
     {
       "id": "itsmarinasid-playbook",

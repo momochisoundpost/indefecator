@@ -8,6 +8,7 @@ const harvester = require("../src/content/harvester.js");
 const predictor = require("../src/content/predictor.js");
 const solver = require("../src/content/solver.js");
 const fastpaths = require("../src/content/fastpaths.js");
+const banner = require("../src/content/banner.js");
 const background = require("../src/background.js");
 const bundledRules = require("../rules/rules.json");
 
@@ -758,4 +759,131 @@ test("opused.pages.dev rule unlocks via localStorage['op-open']='1' and exposes 
   const res = fastpaths.runFastPaths(makeDoc(), "https://opused.pages.dev/", bundledRules);
   assert.equal(res.matched, "opused");
   assert.equal(res.links[0].url, "https://opused.pages.dev/skill.js");
+});
+
+test("landaremotejob.com and theantijobboard.com/x two-stage skipRedirect rules match accurately without looping on jobs board", () => {
+  // Stage 1: root fake X-post gate -> /x/newest (with secondary link to jobs board)
+  const s1a = fastpaths.runFastPaths(makeDoc(), "https://landaremotejob.com/", bundledRules);
+  assert.equal(s1a.matched, "landaremotejob");
+  assert.equal(s1a.skipRedirect.url, "https://landaremotejob.com/x/newest");
+  assert.equal(s1a.skipRedirect.secondaryUrl, "https://www.theantijobboard.com/startups/jobs");
+  assert.equal(s1a.skipRedirect.countdownSec, 3);
+
+  const s1b = fastpaths.runFastPaths(makeDoc(), "https://www.theantijobboard.com/x", bundledRules);
+  assert.equal(s1b.matched, "theantijobboard-x");
+  assert.equal(s1b.skipRedirect.url, "https://www.theantijobboard.com/x/newest");
+
+  // Stage 2: /x/newest LinkedIn prompt -> jobs board if no interaction
+  const s2a = fastpaths.runFastPaths(makeDoc(), "https://landaremotejob.com/x/newest", bundledRules);
+  assert.equal(s2a.matched, "landaremotejob-linkedin");
+  assert.equal(s2a.skipRedirect.url, "https://www.theantijobboard.com/startups/jobs");
+  assert.equal(s2a.skipRedirect.countdownSec, 5);
+  assert.equal(s2a.skipRedirect.cancelOnInteraction, true);
+
+  const s2b = fastpaths.runFastPaths(makeDoc(), "https://www.theantijobboard.com/x/newest", bundledRules);
+  assert.equal(s2b.matched, "theantijobboard-x-linkedin");
+  assert.equal(s2b.skipRedirect.url, "https://www.theantijobboard.com/startups/jobs");
+
+  // Non-funnel pages must NOT match (zero redirect loop risk)
+  assert.equal(fastpaths.findMatchingSiteRule("https://www.theantijobboard.com/", bundledRules), null);
+  assert.equal(fastpaths.findMatchingSiteRule("https://www.theantijobboard.com/startups/jobs", bundledRules), null);
+  assert.equal(fastpaths.findMatchingSiteRule("https://landaremotejob.com/linkedin.com/in/alice", bundledRules), null);
+});
+
+test("skipRedirect countdown auto-navigates at 0, ignores untrusted/host events, and pauses on real page interaction", () => {
+  // 1. Auto-navigation when countdown completes
+  let tickFn = null;
+  let cleared = false;
+  const ticks = [];
+  const navigated = [];
+  const ctrl1 = banner.createSkipTimerController(
+    { url: "https://landaremotejob.com/x/newest", countdownSec: 3, cancelOnInteraction: true },
+    {
+      setIntervalFn: (fn) => { tickFn = fn; return 101; },
+      clearIntervalFn: () => { cleared = true; },
+      onTick: (rem) => ticks.push(rem),
+      onNavigate: (u) => navigated.push(u)
+    }
+  );
+  ctrl1.start();
+  assert.deepEqual(ticks, [3]);
+  tickFn();
+  tickFn();
+  assert.deepEqual(ticks, [3, 2, 1]);
+  assert.equal(navigated.length, 0);
+  tickFn();
+  assert.deepEqual(ticks, [3, 2, 1, 0]);
+  assert.deepEqual(navigated, ["https://landaremotejob.com/x/newest"]);
+  assert.equal(cleared, true);
+
+  // 2. Interaction guard ignores untrusted events & shadow host clicks, pauses on real page interaction
+  let tickFn2 = null;
+  let paused = false;
+  const navigated2 = [];
+  const ownHost = { id: "shadow-host" };
+  const pageInput = { id: "linkedin-input" };
+  const ctrl2 = banner.createSkipTimerController(
+    { url: "https://www.theantijobboard.com/startups/jobs", countdownSec: 5, cancelOnInteraction: true },
+    {
+      setIntervalFn: (fn) => { tickFn2 = fn; return 202; },
+      clearIntervalFn: () => {},
+      onPause: () => { paused = true; },
+      onNavigate: (u) => navigated2.push(u)
+    }
+  );
+  ctrl2.start();
+  assert.equal(ctrl2.pauseByInteraction({ isTrusted: false, target: pageInput }, [ownHost]), false);
+  assert.equal(ctrl2.pauseByInteraction({ isTrusted: true, target: ownHost }, [ownHost]), false);
+  assert.equal(paused, false);
+
+  assert.equal(ctrl2.pauseByInteraction({ isTrusted: true, target: pageInput }, [ownHost]), true);
+  assert.equal(paused, true);
+  assert.equal(ctrl2.getState().status, "paused");
+  tickFn2();
+  assert.equal(navigated2.length, 0);
+
+  // Manual Skip Now still works after pause
+  ctrl2.go("https://www.theantijobboard.com/startups/jobs");
+  assert.deepEqual(navigated2, ["https://www.theantijobboard.com/startups/jobs"]);
+});
+
+test("solver generates valid live Twitter Snowflakes (2137+ epoch) and demo rule matches only /indefecator/demo*", () => {
+  const now = Date.UTC(2026, 11, 28, 3, 0, 0);
+  const sf = solver.generateRecentSnowflake(now);
+  assert.match(sf, /^\d{19}$/);
+  assert.ok(BigInt(sf) >= 2136000000000000000n, `expected recent snowflake >= 2136..., got ${sf}`);
+  const decodedMs = Number((BigInt(sf) >> 22n) + 1288834974657n);
+  assert.ok(Math.abs(now - 60000 - decodedMs) <= 2, "decoded snowflake timestamp should match now - 60s");
+
+  // Demo rule matches /indefecator/demo.html with confirmSweep + freshSnowflake, NOT homepage /indefecator/
+  const demoFp = fastpaths.runFastPaths(makeDoc(), "https://momochisoundpost.github.io/indefecator/demo.html", bundledRules);
+  assert.equal(demoFp.matched, "indefecator-demo");
+  assert.equal(demoFp.siteRule.freshSnowflake, true);
+  assert.equal(demoFp.confirmSweep.countdownSec, 5);
+  assert.equal(demoFp.confirmSweep.actionLabel, "Sweep now");
+  assert.equal(demoFp.confirmSweep.stayLabel, "Try manually");
+
+  assert.equal(
+    fastpaths.findMatchingSiteRule("https://momochisoundpost.github.io/indefecator/", bundledRules),
+    null
+  );
+
+  // Solver fills a fresh @Y2Karyl 2137... status URL when siteRule.freshSnowflake is set
+  const postInput = makeElement({
+    tagName: "INPUT",
+    id: "post-link",
+    attrs: { type: "url", placeholder: "https://x.com/Y2Karyl/status/..." }
+  });
+  const doc = makeDoc({ inputs: [postInput] });
+  const res = solver.solveGates(doc, { exactStatusUrl: null, handles: ["Y2Karyl"] }, demoFp.siteRule);
+  assert.match(res.syntheticUrl, /^https:\/\/x\.com\/Y2Karyl\/status\/\d{19}$/);
+  assert.ok(BigInt(res.syntheticUrl.split("/").pop()) >= 2136000000000000000n);
+});
+
+test("docs/demo.html contains zero plaintext Rickroll strings and decodes vault digest properly", async () => {
+  const fs = await import("node:fs");
+  const html = fs.readFileSync(new URL("../docs/demo.html", import.meta.url), "utf8");
+  assert.equal(/youtube|youtu\.be|rick|dQw4w9WgXcQ/i.test(html), false, "demo.html must not leak plaintext payload strings");
+  assert.equal(html.includes("EPOCH_SALT"), true);
+  assert.equal(html.includes("VAULT_DIGEST"), true);
 });

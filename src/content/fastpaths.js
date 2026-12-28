@@ -10,6 +10,10 @@
       .replace(/\$NOW/g, String(ctx.now));
   }
 
+  function normalizePath(pathname) {
+    return String(pathname || "/").replace(/\/+$/, "") || "/";
+  }
+
   function matchSiteRule(urlObj, site) {
     if (!site || !site.host) return false;
     const host = urlObj.hostname.toLowerCase();
@@ -18,6 +22,7 @@
       ? (host === target || host.endsWith(`.${target}`))
       : host === target;
     if (!hostMatches) return false;
+    if (site.exactPath && normalizePath(urlObj.pathname) !== normalizePath(site.exactPath)) return false;
     if (site.pathPrefix && !urlObj.pathname.startsWith(site.pathPrefix)) return false;
     return true;
   }
@@ -122,16 +127,45 @@
       }
     }
 
+    let skipRedirect = null;
+    if (site.skipRedirect && typeof site.skipRedirect === "object" && site.skipRedirect.url) {
+      const sr = site.skipRedirect;
+      skipRedirect = {
+        url: expandTemplate(sr.url, ctx),
+        label: expandTemplate(sr.label || "Skip funnel", ctx),
+        reason: sr.reason ? expandTemplate(sr.reason, ctx) : "",
+        countdownSec: Math.max(1, Number(sr.countdownSec) || 4),
+        cancelOnInteraction: sr.cancelOnInteraction !== false,
+        secondaryUrl: sr.secondaryUrl ? expandTemplate(sr.secondaryUrl, ctx) : null,
+        secondaryLabel: sr.secondaryLabel ? expandTemplate(sr.secondaryLabel, ctx) : null
+      };
+    }
+
+    let confirmSweep = null;
+    if (site.confirmSweep && typeof site.confirmSweep === "object") {
+      const cs = site.confirmSweep;
+      confirmSweep = {
+        label: expandTemplate(cs.label || "Sweep gate", ctx),
+        reason: cs.reason ? expandTemplate(cs.reason, ctx) : "",
+        countdownSec: Math.max(1, Number(cs.countdownSec) || 5),
+        actionLabel: cs.actionLabel ? expandTemplate(cs.actionLabel, ctx) : "Sweep now",
+        stayLabel: cs.stayLabel ? expandTemplate(cs.stayLabel, ctx) : "Try manually",
+        cancelOnInteraction: cs.cancelOnInteraction !== false
+      };
+    }
+
     let reload = false;
     if (site.reloadOn === "changed") reload = changed;
     else if (site.reloadOn === "locked") reload = urlObj.pathname.startsWith("/follow/") || urlObj.searchParams.has("locked");
 
     return {
       matched: site.id || site.host,
-      applied: changed || links.length > 0 || drops.length > 0 || Boolean(site.removeRootAttrs?.length),
+      applied: changed || links.length > 0 || drops.length > 0 || Boolean(skipRedirect) || Boolean(confirmSweep) || Boolean(site.removeRootAttrs?.length),
       reload,
       links,
       drops,
+      skipRedirect,
+      confirmSweep,
       siteRule: site
     };
   }

@@ -5,6 +5,14 @@
  */
 (() => {
   const DEFAULT_FAKE_STATUS_ID = "1234567890123456789";
+  const TWITTER_EPOCH_MS = 1288834974657n;
+
+  function generateRecentSnowflake(nowMs = Date.now()) {
+    const ms = BigInt(Math.max(Math.floor(Number(nowMs) || Date.now()), 1700000000000));
+    const delta = ms - TWITTER_EPOCH_MS - 60000n;
+    const lower = BigInt(Number(ms % 4194304n) & 0x3fffff);
+    return ((delta << 22n) | lower).toString();
+  }
 
   const CONFIRM_BTN_RE =
     /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?|access)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
@@ -200,6 +208,10 @@
         const slug = location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
         if (slug && siteRule.postUrlsBySlug[slug]) return siteRule.postUrlsBySlug[slug];
       }
+      if (siteRule.freshSnowflake) {
+        const handle = siteRule.handle || (analysis && analysis.handles && analysis.handles[0]) || "x";
+        return `https://x.com/${handle}/status/${generateRecentSnowflake()}`;
+      }
     }
     const selectors = [];
     if (siteRule && siteRule.postLinkSelector) selectors.push(siteRule.postLinkSelector);
@@ -355,6 +367,7 @@
 
   const api = {
     buildSyntheticStatusUrl,
+    generateRecentSnowflake,
     setNativeInputValue,
     simulateTabReturn,
     solveGates

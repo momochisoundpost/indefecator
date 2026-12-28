@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indefecator — Voluntary Live Gate Demo</title>
+  <meta name="description" content="Voluntary live demonstration of an X/Twitter follow + tab-return + Snowflake timestamp gate, built to test Indefecator in real time.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" href="icon128.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .step-card {
+      padding: 18px 20px;
+      background: #1c1c23;
+      border: 1px solid #2b2b35;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card[hidden] { display: none; }
+    .step-card.done { border-color: #1e4d32; }
+    .step-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #2b2b35;
+    }
+    .step-hdr h2 { border: none; padding: 0; }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: #282833;
+      color: #a8a8b8;
+    }
+    .badge.ok { background: #143622; color: #4ade80; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .gate-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      background: #14141a;
+      border: 1px solid #343444;
+      border-radius: 4px;
+      color: #f0f0f5;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .gate-input:focus { outline: none; border-color: #4f8df7; }
+    .status-msg { font-size: 13px; color: #a6a6b4; min-height: 18px; }
+    .status-msg.err { color: #f87171; }
+    .status-msg.ok { color: #4ade80; }
+    .btn.green { background: #15803d; border-color: #15803d; color: #ffffff; }
+    .btn.green:hover { background: #166534; text-decoration: none; }
+    details.helper {
+      background: #16161d;
+      border: 1px solid #2a2a36;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #b8b8c6;
+    }
+    details.helper summary { cursor: pointer; font-weight: 600; color: #dce4f7; }
+    .sample-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      list-style: none;
+      padding-left: 0;
+    }
+    .sample-list code {
+      display: inline-block;
+      font-size: 12px;
+      word-break: break-all;
+      user-select: all;
+    }
+    .vault-box {
+      padding: 16px;
+      background: #141a16;
+      border: 1px solid #1e4d32;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sf-meta {
+      font-size: 12px;
+      color: #8ab4ff;
+      background: #14141a;
+      border: 1px solid #2b2b38;
+      border-radius: 4px;
+      padding: 7px 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <a href="./" aria-label="Back to Indefecator">
+        <img class="logo" src="icon128.png" alt="Indefecator Paper Crown" width="76" height="76">
+      </a>
+      <h1>Voluntary Live Gate Demo</h1>
+      <p class="tagline">
+        A real 2-step engagement gate (follow intent, tab-return timer, and live Twitter Snowflake timestamp verification).
+        Try it manually—or install Indefecator and watch it sweep the whole thing automatically.
+      </p>
+      <div class="cta-row">
+        <a class="btn" href="./">← Back to Indefecator</a>
+        <a class="btn primary" href="https://github.com/momochisoundpost/indefecator/releases/latest">Get Indefecator</a>
+      </div>
+    </header>
+
+    <section id="step1" class="step-card">
+      <div class="step-hdr">
+        <h2>Step 1 — Follow @Y2Karyl on X</h2>
+        <span id="badge1" class="badge">Locked</span>
+      </div>
+      <p class="note">
+        Simulates a follow-intent + tab-away timer gate (requires at least 0.8s away before returning).
+      </p>
+      <div class="row">
+        <a id="follow-btn" class="btn primary" href="https://x.com/intent/follow?screen_name=Y2Karyl" target="_blank" rel="noopener noreferrer">Follow @Y2Karyl on X</a>
+      </div>
+      <div id="status1" class="status-msg" aria-live="polite"></div>
+    </section>
+
+    <section id="step2" class="step-card" hidden>
+      <div class="step-hdr">
+        <h2>Step 2 — Paste a recent @Y2Karyl post link</h2>
+        <span id="badge2" class="badge">Waiting</span>
+      </div>
+      <p class="note">
+        Simulates a strict tweet-link gate that decodes the Twitter Snowflake epoch and rejects stale dummy IDs like <code>1234567890123456789</code>.
+      </p>
+      <form id="verify-form" class="row">
+        <input id="post-link" class="gate-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://x.com/Y2Karyl/status/...">
+        <button id="verify-btn" class="btn primary" type="submit">Verify &amp; Unlock</button>
+      </form>
+      <div id="status2" class="status-msg" aria-live="polite"></div>
+      <details class="helper">
+        <summary>Testing manually? Copy one of these real @Y2Karyl post links</summary>
+        <ul class="sample-list" id="sample-posts"></ul>
+      </details>
+    </section>
+
+    <section id="step3" class="step-card done" hidden>
+      <div class="step-hdr">
+        <h2>Step 3 — Exclusive 10x Prompt Vault Unlocked</h2>
+        <span class="badge ok">Unlocked</span>
+      </div>
+      <div class="vault-box">
+        <p><strong>Verification passed.</strong> Your exclusive reward is ready below:</p>
+        <div id="sf-meta" class="sf-meta"></div>
+        <div class="row">
+          <a id="vault-btn" class="btn green" href="#" target="_blank" rel="noopener noreferrer">Open Exclusive Prompt Vault</a>
+          <button id="reset-btn" class="btn" type="button">Reset demo</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        100% voluntary sandbox · Zero tracking · Free software under
+        <a href="https://github.com/momochisoundpost/indefecator/blob/main/LICENSE">GNU GPL v3.0</a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      // Snowflake epoch verification constants
+      const TW_EPOCH = 1288834974657n;
+      const MIN_SNOWFLAKE = 2136000000000000000n;
+      const EPOCH_SALT = [0x4b, 0x54, 0x4e, 0x42, 0x4f, 0x54, 0x50];
+      const VAULT_DIGEST = [
+        35, 32, 58, 50, 60, 110, 127, 100, 35, 57, 53, 97, 45, 63,
+        62, 32, 59, 32, 42, 122, 51, 36, 57, 97, 53, 46, 32, 51,
+        35, 107, 56, 127, 43, 5, 39, 127, 35, 119, 21, 40, 12, 51, 26
+      ];
+
+      const SAMPLE_POSTS = [
+        "2136394361361650014?RO=8uJJGNMmRo4RJfRTJLg",
+        "2137043477485756698?Ki=MypNHOKfxNbJNVTk990",
+        "2137053993839071334?2A=nke3YYO5ytqSA2SPxxM",
+        "2137076882306974068?Ki=mm7jUCEP3FEtWRL1QA0"
+      ];
+
+      const step1 = document.getElementById("step1");
+      const step2 = document.getElementById("step2");
+      const step3 = document.getElementById("step3");
+      const badge1 = document.getElementById("badge1");
+      const badge2 = document.getElementById("badge2");
+      const status1 = document.getElementById("status1");
+      const status2 = document.getElementById("status2");
+      const followBtn = document.getElementById("follow-btn");
+      const form = document.getElementById("verify-form");
+      const input = document.getElementById("post-link");
+      const sfMeta = document.getElementById("sf-meta");
+      const vaultBtn = document.getElementById("vault-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const sampleList = document.getElementById("sample-posts");
+
+      for (const tail of SAMPLE_POSTS) {
+        const li = document.createElement("li");
+        const code = document.createElement("code");
+        code.textContent = "https://x.com/Y2Karyl/status/" + tail;
+        li.appendChild(code);
+        sampleList.appendChild(li);
+      }
+
+      function verifyDigest() {
+        return VAULT_DIGEST
+          .map((b, i) => String.fromCharCode(b ^ EPOCH_SALT[i % EPOCH_SALT.length]))
+          .join("");
+      }
+
+      let followStart = 0;
+      let step1Done = false;
+
+      function completeStep1() {
+        if (step1Done) return;
+        step1Done = true;
+        step1.classList.add("done");
+        badge1.textContent = "Verified";
+        badge1.classList.add("ok");
+        status1.textContent = "Follow check passed. Step 2 unlocked.";
+        status1.className = "status-msg ok";
+        step2.hidden = false;
+      }
+
+      function checkReturn() {
+        if (!followStart || step1Done) return;
+        const elapsed = Date.now() - followStart;
+        if (elapsed >= 800) {
+          completeStep1();
+        } else {
+          status1.textContent = "Returned too quickly (" + elapsed + "ms). Stay on X for ~1s and come back.";
+          status1.className = "status-msg err";
+        }
+      }
+
+      followBtn.addEventListener("click", () => {
+        if (step1Done) return;
+        followStart = Date.now();
+        status1.textContent = "Waiting for you to return from X…";
+        status1.className = "status-msg";
+      });
+
+      window.addEventListener("focus", checkReturn);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkReturn();
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = (input.value || "").trim();
+        const m = raw.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/Y2Karyl\/status(?:es)?\/(\d{18,20})(?:[?#].*)?$/i);
+        if (!m) {
+          status2.textContent = "Paste a valid @Y2Karyl status URL (https://x.com/Y2Karyl/status/...).";
+          status2.className = "status-msg err";
+          return;
+        }
+
+        const id = BigInt(m[1]);
+        const tweetMs = Number((id >> 22n) + TW_EPOCH);
+        if (id < MIN_SNOWFLAKE) {
+          const yr = new Date(tweetMs).getUTCFullYear();
+          status2.textContent = "Rejected: that Snowflake ID is from " + yr + ". Paste a recent 2136… / 2137…+ post.";
+          status2.className = "status-msg err";
+          return;
+        }
+        if (tweetMs > Date.now() + 300000) {
+          status2.textContent = "Rejected: that Snowflake timestamp is in the future.";
+          status2.className = "status-msg err";
+          return;
+        }
+
+        step2.classList.add("done");
+        badge2.textContent = "Verified";
+        badge2.classList.add("ok");
+        status2.textContent = "Snowflake verified! Unlocking vault…";
+        status2.className = "status-msg ok";
+
+        sfMeta.textContent = "Verified Snowflake #" + m[1] + " · Decoded UTC timestamp: " + new Date(tweetMs).toISOString();
+        vaultBtn.href = verifyDigest();
+        step3.hidden = false;
+      });
+
+      resetBtn.addEventListener("click", () => {
+        followStart = 0;
+        step1Done = false;
+        step1.classList.remove("done");
+        step2.classList.remove("done");
+        badge1.textContent = "Locked";
+        badge1.classList.remove("ok");
+        badge2.textContent = "Waiting";
+        badge2.classList.remove("ok");
+        status1.textContent = "";
+        status2.textContent = "";
+        input.value = "";
+        vaultBtn.href = "#";
+        step2.hidden = true;
+        step3.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>
