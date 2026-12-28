@@ -537,6 +537,18 @@ test("editinghermes.com resolves exact per-slug @LavaMelonEdit tweet URL from ru
 
   const chargingRes = detector.analyzeDocument(doc, "https://editinghermes.com/charging", { rules: bundledRules, siteRule });
   assert.equal(chargingRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2135291505933758824");
+
+  const scaleRes = detector.analyzeDocument(doc, "https://editinghermes.com/scale", { rules: bundledRules, siteRule });
+  assert.equal(scaleRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2137149031868440815");
+
+  const closingRes = detector.analyzeDocument(doc, "https://editinghermes.com/closing", { rules: bundledRules, siteRule });
+  assert.equal(closingRes.exactStatusUrl, "https://x.com/LavaMelonEdit/status/2136969361558573538");
+
+  // Homepage surfaces all 11 drops in Drop Picker without interfering with per-slug solving
+  const homeFp = fastpaths.runFastPaths(makeDoc(), "https://editinghermes.com/", bundledRules);
+  assert.equal(homeFp.matched, "editinghermes-home");
+  assert.equal(homeFp.drops.length, 11);
+  assert.equal(homeFp.drops[0].links[0].url, "https://editinghermes.com/scale");
 });
 
 test("compareRulesVersion prefers newer bundled rules over stale cache", () => {
