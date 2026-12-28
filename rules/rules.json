@@ -915,6 +915,14 @@
       }
     },
     {
+      "id": "vbase-skill",
+      "host": "vbase.studio",
+      "matchSubdomains": true,
+      "pathPrefix": "/skill",
+      "fixedPostUrl": "https://x.com/Adarsh_VMore/status/1751269050288943390",
+      "reloadOn": "never"
+    },
+    {
       "id": "itsmarinasid-playbook",
       "host": "itsmarinasid.pages.dev",
       "reloadOn": "locked",

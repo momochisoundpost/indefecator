@@ -887,3 +887,20 @@ test("docs/demo.html contains zero plaintext Rickroll strings and decodes vault 
   assert.equal(html.includes("EPOCH_SALT"), true);
   assert.equal(html.includes("VAULT_DIGEST"), true);
 });
+
+test("vbase.studio/skill/ matches declarative rule with verified @Adarsh_VMore status URL", () => {
+  const siteRule = fastpaths.findMatchingSiteRule("https://vbase.studio/skill/", bundledRules);
+  assert.equal(siteRule.id, "vbase-skill");
+  assert.equal(siteRule.fixedPostUrl, "https://x.com/Adarsh_VMore/status/1751269050288943390");
+
+  const doc = makeDoc({
+    inputs: [makeElement({ tagName: "INPUT", id: "lk1", attrs: { type: "url", placeholder: "Paste the tweet link" } })],
+    bodyText: "Steal our website. Paste the link to our tweet and it's yours."
+  });
+  const res = detector.analyzeDocument(doc, "https://vbase.studio/skill/", { rules: bundledRules, siteRule });
+  assert.equal(res.level, "high");
+  assert.equal(res.exactStatusUrl, "https://x.com/Adarsh_VMore/status/1751269050288943390");
+
+  // Main pricing/homepage must NOT match
+  assert.equal(fastpaths.findMatchingSiteRule("https://vbase.studio/", bundledRules), null);
+});
