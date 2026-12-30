@@ -312,6 +312,19 @@ if (ext && ext.runtime && ext.runtime.onMessage) {
       return true;
     }
 
+    if (msg.type === "CLOSE_CURRENT_TAB") {
+      const tabId = sender.tab && sender.tab.id;
+      if (tabId != null && ext.tabs && ext.tabs.remove) {
+        try {
+          ext.tabs.remove(tabId);
+        } catch {
+          // ignore closed tabs
+        }
+      }
+      sendResponse({ ok: true });
+      return true;
+    }
+
     if (msg.type === "GET_POPUP_DATA") {
       (async () => {
         const cfg = await getConfig();

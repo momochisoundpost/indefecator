@@ -724,7 +724,157 @@
     root.appendChild(bar);
   }
 
-  const api = { showBanner, showDropPicker, showSkipConfirm, createSkipTimerController };
+  function showWarningPopup(config, options = {}) {
+    if (!document.body || !config) return;
+
+    if (typeof activeConfirmCleanup === "function") {
+      activeConfirmCleanup();
+      activeConfirmCleanup = null;
+    }
+
+    if (!confirmHostEl || !confirmHostEl.isConnected) {
+      confirmHostEl = document.createElement("div");
+      confirmHostEl.style.cssText = "all:initial;position:fixed;top:44px;right:16px;z-index:2147483647;";
+      confirmShadow = confirmHostEl.attachShadow({ mode: "closed" });
+      document.body.appendChild(confirmHostEl);
+    }
+
+    const root = confirmShadow;
+    if (!root) return;
+    root.innerHTML = "";
+
+    const style = document.createElement("style");
+    style.textContent = `
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      .card {
+        width: 360px;
+        max-width: calc(100vw - 32px);
+        background: #1c1c23;
+        color: #e6e6ec;
+        border: 1px solid #7f1d1d;
+        border-radius: 6px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 12.5px;
+        line-height: 1.45;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+      .hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        background: #45151a;
+        border-bottom: 1px solid #7f1d1d;
+      }
+      .title { font-weight: 600; color: #fecaca; font-size: 13px; }
+      .sub { font-size: 11px; color: #fca5a5; opacity: 0.85; margin-top: 1px; }
+      .close {
+        background: transparent;
+        border: none;
+        color: #fecaca;
+        font-size: 18px;
+        line-height: 1;
+        padding: 2px 6px;
+        cursor: pointer;
+        border-radius: 3px;
+      }
+      .close:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+      .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .msg { color: #f8f8fb; font-size: 13px; font-weight: 600; }
+      .detail { color: #b8b8c6; font-size: 12px; }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        background: #22222b;
+        border-top: 1px solid #2b2b35;
+      }
+      button.btn {
+        padding: 5px 11px;
+        border-radius: 3px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      button.danger { background: #b91c1c; color: #ffffff; }
+      button.danger:hover { background: #991b1b; }
+      button.dismiss { background: transparent; color: #b8b8c4; border-color: #3a3a48; margin-left: auto; }
+      button.dismiss:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    `;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const hdr = document.createElement("div");
+    hdr.className = "hdr";
+    const hdrText = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "title";
+    title.textContent = config.title || "Dead-end clickbait detected";
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.textContent = options.siteLabel || location.hostname;
+    hdrText.appendChild(title);
+    hdrText.appendChild(sub);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "close";
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.title = "Dismiss";
+    hdr.appendChild(hdrText);
+    hdr.appendChild(closeBtn);
+    card.appendChild(hdr);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const msg = document.createElement("div");
+    msg.className = "msg";
+    msg.textContent = config.message || "This link leads to nowhere, close this tab and report the tweet as spam";
+    body.appendChild(msg);
+    if (config.detail) {
+      const det = document.createElement("div");
+      det.className = "detail";
+      det.textContent = config.detail;
+      body.appendChild(det);
+    }
+    card.appendChild(body);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    if (typeof options.onCloseTab === "function") {
+      const closeTabBtn = document.createElement("button");
+      closeTabBtn.className = "btn danger";
+      closeTabBtn.type = "button";
+      closeTabBtn.textContent = "Close tab";
+      closeTabBtn.addEventListener("click", () => options.onCloseTab());
+      actions.appendChild(closeTabBtn);
+    }
+    const dismissBtn = document.createElement("button");
+    dismissBtn.className = "btn dismiss";
+    dismissBtn.type = "button";
+    dismissBtn.textContent = "Dismiss";
+    actions.appendChild(dismissBtn);
+    card.appendChild(actions);
+
+    const dismiss = () => {
+      if (confirmHostEl) confirmHostEl.remove();
+      confirmHostEl = null;
+      confirmShadow = null;
+      activeConfirmCleanup = null;
+    };
+    dismissBtn.addEventListener("click", dismiss);
+    closeBtn.addEventListener("click", dismiss);
+
+    root.appendChild(style);
+    root.appendChild(card);
+  }
+
+  const api = { showBanner, showDropPicker, showSkipConfirm, showWarningPopup, createSkipTimerController };
   globalThis.__INDEFECATOR__ = globalThis.__INDEFECATOR__ || {};
   globalThis.__INDEFECATOR__.banner = api;
 

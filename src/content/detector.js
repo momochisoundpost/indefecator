@@ -404,8 +404,41 @@
     };
   }
 
+  const PLACEHOLDER_SCAM_RE =
+    /(?:replace\s+the\s+placeholders|add\s+remaining\s+sites|your\s+(?:real\s+)?(?:site\s+)?links?\s+here|\badd\s+link\b)/i;
+
+  function detectPlaceholderScam(doc) {
+    if (!doc || typeof doc.querySelectorAll !== "function") return null;
+    const containers = Array.from(
+      doc.querySelectorAll('#unlocked, .unlocked, #s2, #s3, #step3, #dest, [hidden], .hidden')
+    );
+    for (const node of containers) {
+      const text = (node.innerText || node.textContent || "").trim();
+      if (!text || !PLACEHOLDER_SCAM_RE.test(text)) continue;
+      const anchors = Array.from(node.querySelectorAll ? node.querySelectorAll("a[href]") : []);
+      let deadLinks = 0;
+      let realLinks = 0;
+      for (const a of anchors) {
+        const href = (a.getAttribute("href") || a.href || "").trim();
+        if (!href || href === "#" || /^javascript:/i.test(href)) {
+          deadLinks += 1;
+        } else if (/^https?:\/\//i.test(href) && !isSocialUrl(href)) {
+          realLinks += 1;
+        }
+      }
+      if (deadLinks > 0 && realLinks === 0) {
+        return {
+          title: "Dead-end clickbait detected",
+          message: "This link leads to nowhere, close this tab and report the tweet as spam",
+          detail: "The hidden unlocked section only contains unedited placeholder links (#) and zero real destinations."
+        };
+      }
+    }
+    return null;
+  }
   const api = {
     analyzeDocument,
+    detectPlaceholderScam,
     extractHandleFromUrl,
     isExcludedHost,
     isPriorityHost,

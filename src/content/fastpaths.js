@@ -154,18 +154,32 @@
       };
     }
 
+    let scamWarning = null;
+    if (site.scamWarning && typeof site.scamWarning === "object") {
+      const sw = site.scamWarning;
+      scamWarning = {
+        title: expandTemplate(sw.title || "Dead-end clickbait detected", ctx),
+        message: expandTemplate(
+          sw.message || "This link leads to nowhere, close this tab and report the tweet as spam",
+          ctx
+        ),
+        detail: sw.detail ? expandTemplate(sw.detail, ctx) : ""
+      };
+    }
+
     let reload = false;
     if (site.reloadOn === "changed") reload = changed;
     else if (site.reloadOn === "locked") reload = urlObj.pathname.startsWith("/follow/") || urlObj.searchParams.has("locked");
 
     return {
       matched: site.id || site.host,
-      applied: changed || links.length > 0 || drops.length > 0 || Boolean(skipRedirect) || Boolean(confirmSweep) || Boolean(site.removeRootAttrs?.length),
+      applied: changed || links.length > 0 || drops.length > 0 || Boolean(skipRedirect) || Boolean(confirmSweep) || Boolean(scamWarning) || Boolean(site.removeRootAttrs?.length),
       reload,
       links,
       drops,
       skipRedirect,
       confirmSweep,
+      scamWarning,
       siteRule: site
     };
   }

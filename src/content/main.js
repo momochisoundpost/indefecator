@@ -88,6 +88,34 @@
     const drops = Array.isArray(fp.drops) ? fp.drops : [];
     const skipRedirect = fp.skipRedirect || null;
     const confirmSweep = fp.confirmSweep || null;
+    const scamWarning = fp.scamWarning
+      || (typeof detector.detectPlaceholderScam === "function" ? detector.detectPlaceholderScam(document) : null);
+
+    if (scamWarning) {
+      actions.push("scam_warning");
+      state.swept = true;
+      state.autoSwept = isAuto;
+      state.links = mergedLinks;
+      state.actions = actions;
+      const onCloseTab = () => {
+        try {
+          ext.runtime.sendMessage({ type: "CLOSE_CURRENT_TAB" });
+        } catch {
+          window.close();
+        }
+      };
+      if (banner) {
+        banner.showBanner([], scamWarning.message, {
+          skipRedirect: { label: "Show warning" },
+          onReopenSkip: () => banner.showWarningPopup(scamWarning, { siteLabel: state.host, onCloseTab })
+        });
+        if (typeof banner.showWarningPopup === "function") {
+          banner.showWarningPopup(scamWarning, { siteLabel: state.host, onCloseTab });
+        }
+      }
+      reportState();
+      return state;
+    }
 
     // Stage 1: Harvest hidden payloads (skip on skipRedirect/confirmSweep funnels to avoid scraping noise)
     if (!skipRedirect && !confirmSweep) {

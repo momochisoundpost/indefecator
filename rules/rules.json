@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.30.2",
+  "rulesVersion": "2026.12.30.3",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -1093,6 +1093,16 @@
       },
       "fixedPostUrl": "https://x.com/Qw0rthless/status/2137974566777438275",
       "reloadOn": "changed"
+    },
+    {
+      "id": "bayo-free-sites",
+      "host": "bayo-free-sites.deed.page",
+      "reloadOn": "never",
+      "scamWarning": {
+        "title": "Dead-end clickbait scam",
+        "message": "This link leads to nowhere, close this tab and report the tweet as spam",
+        "detail": "The unlocked section literally only has unedited AI placeholder links ('Site #1 — add link' with href='#')."
+      }
     },
     {
       "id": "itsmarinasid-playbook",

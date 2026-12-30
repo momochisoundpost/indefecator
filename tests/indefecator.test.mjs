@@ -962,3 +962,36 @@ test("solver generically handles 'Open @handle on X' links and 'I’m following'
   assert.equal(confirmBtn.clicked, true);
   assert.equal(altBtn.clicked, true);
 });
+
+test("bayo-free-sites.deed.page rule and universal placeholder scam detector flag dead href='#' templates", () => {
+  // Declarative rule match
+  const fp = fastpaths.runFastPaths(makeDoc(), "https://bayo-free-sites.deed.page/#", bundledRules);
+  assert.equal(fp.matched, "bayo-free-sites");
+  assert.equal(fp.scamWarning.message, "This link leads to nowhere, close this tab and report the tweet as spam");
+
+  // Universal detector catches any unknown deed.page with unedited placeholder links (#)
+  const dead1 = makeElement({ tagName: "A", href: "#", text: "add link" });
+  const dead2 = makeElement({ tagName: "A", href: "#", text: "add link" });
+  const unlockedDiv = makeElement({
+    tagName: "DIV",
+    id: "unlocked",
+    attrs: { class: "step hidden unlocked" },
+    text: "Unlocked — Replace the placeholders below with your real site links. 1. Site #1 — add link",
+    children: [dead1, dead2]
+  });
+  const scamDoc = makeDoc({ hiddenNodes: [unlockedDiv] });
+  const detected = detector.detectPlaceholderScam(scamDoc);
+  assert.ok(detected);
+  assert.equal(detected.message, "This link leads to nowhere, close this tab and report the tweet as spam");
+
+  // Legitimate unlocked container with a real external destination must NOT trigger scam warning
+  const realLink = makeElement({ tagName: "A", href: "https://example-real-tool.com/", text: "Open tool" });
+  const legitDiv = makeElement({
+    tagName: "DIV",
+    id: "unlocked",
+    attrs: { class: "hidden" },
+    text: "Unlocked! Open tool below",
+    children: [realLink]
+  });
+  assert.equal(detector.detectPlaceholderScam(makeDoc({ hiddenNodes: [legitDiv] })), null);
+});
