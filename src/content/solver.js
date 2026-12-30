@@ -15,8 +15,8 @@
   }
 
   const CONFIRM_BTN_RE =
-    /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?|access)|(?:yes,?\s*)?i(?:'ve|\s+have|\s+already)?\s+follow)/i;
-  const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile))/i;
+    /^(?:unlock(?:\s+everything|\s+now|\s+free|\s+resource)?|verify(?:\s*&\s*unlock|\s+tools)?|check\s+the\s+link|follow\s+@?[a-z0-9_]+|continue|next(?:\s+step)?|done|confirm|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?|access)|(?:yes,?\s*)?(?:i(?:['’]ve|['’]m|\s+have|\s+am|\s+already)?\s+follow(?:ed|ing)?|already\s+following))/i;
+  const SOCIAL_CLICK_RE = /(?:follow|visit|join\s+telegram|open\s+(?:post|profile|@[a-z0-9_]+))/i;
   const SUBMIT_BTN_RE =
     /(?:unlock|verify|continue|get\s+(?:resources|prompts?|link|drop|kit|files?|tools?)|submit|next|download)/i;
 

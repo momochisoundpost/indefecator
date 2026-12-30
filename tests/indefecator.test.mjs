@@ -937,3 +937,28 @@ test("aiplaybooks.pages.dev rule sets exact localStorage unlock key and triggers
     globalThis.localStorage = prevLS;
   }
 });
+
+test("solver generically handles 'Open @handle on X' links and 'I’m following' / 'Already following?' buttons", () => {
+  const openProfile = makeElement({
+    tagName: "A",
+    href: "https://x.com/Qw0rthless",
+    attrs: { target: "_blank" },
+    text: "Open @Qw0rthless on X"
+  });
+  const confirmBtn = makeElement({ tagName: "BUTTON", text: "I’m following · Enter library" });
+  const altBtn = makeElement({ tagName: "BUTTON", text: "Already following? Enter library" });
+
+  const doc = {
+    body: { innerText: "", textContent: "" },
+    scripts: [],
+    querySelectorAll(sel) {
+      if (sel.includes('a[href*="x.com/"]')) return [openProfile];
+      if (sel === "button") return [confirmBtn, altBtn];
+      return [];
+    }
+  };
+  solver.solveGates(doc, { exactStatusUrl: null, handles: ["Qw0rthless"] });
+  assert.equal(openProfile.clicked, true);
+  assert.equal(confirmBtn.clicked, true);
+  assert.equal(altBtn.clicked, true);
+});
