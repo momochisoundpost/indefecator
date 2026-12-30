@@ -916,3 +916,24 @@ test("vbase.studio/skill/ matches declarative rule with verified @Adarsh_VMore s
   // Main pricing/homepage must NOT match
   assert.equal(fastpaths.findMatchingSiteRule("https://vbase.studio/", bundledRules), null);
 });
+
+test("aiplaybooks.pages.dev rule sets exact localStorage unlock key and triggers reloadOn changed", () => {
+  const store = new Map();
+  const prevLS = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v))
+  };
+  try {
+    const res = fastpaths.runFastPaths(makeDoc(), "https://aiplaybooks.pages.dev/", bundledRules);
+    assert.equal(res.matched, "aiplaybooks");
+    assert.equal(res.applied, true);
+    assert.equal(res.reload, true);
+    assert.equal(
+      store.get("live-playbooks-v1-gate2https://x.com/Qw0rthless/status/2137974566777438275"),
+      "yes"
+    );
+  } finally {
+    globalThis.localStorage = prevLS;
+  }
+});
