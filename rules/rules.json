@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "rulesVersion": "2026.12.30.1",
+  "rulesVersion": "2026.12.30.2",
   "priorityHosts": [
     ".deed.page",
     ".pages.dev",
@@ -34,6 +34,15 @@
         }
       ],
       "drops": [
+        {
+          "title": "The realistic 3D games skill",
+          "links": [
+            {
+              "label": "ZIP",
+              "url": "$ORIGIN/skills/realistic-3d-games.zip"
+            }
+          ]
+        },
         {
           "title": "The Chalk Run animation skill",
           "links": [
@@ -789,78 +798,144 @@
         {
           "title": "107 Days Compressed Into 1 Day (The Google Maps Rule)",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/scale" },
-            { "label": "Preview", "url": "$ORIGIN/scale/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/scale"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/scale/preview.png"
+            }
           ]
         },
         {
           "title": "The 3-Level Closing Playbook",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/closing" },
-            { "label": "Preview", "url": "$ORIGIN/closing/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/closing"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/closing/preview.png"
+            }
           ]
         },
         {
           "title": "The Coder Blueprint (Split)",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/split" },
-            { "label": "Preview", "url": "$ORIGIN/split/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/split"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/split/preview.png"
+            }
           ]
         },
         {
           "title": "The 15,000 Creator Iceberg",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/iceberg" },
-            { "label": "Preview", "url": "$ORIGIN/iceberg/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/iceberg"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/iceberg/preview.png"
+            }
           ]
         },
         {
           "title": "The Backup Client Rule",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/backup" },
-            { "label": "Preview", "url": "$ORIGIN/backup/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/backup"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/backup/preview.png"
+            }
           ]
         },
         {
           "title": "3-Day Video Edit Into 20 Minutes (Human + AI)",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/20min" },
-            { "label": "Preview", "url": "$ORIGIN/20min/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/20min"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/20min/preview.png"
+            }
           ]
         },
         {
           "title": "Double Your Editing Prices (The Auction Strategy)",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/auction" },
-            { "label": "Preview", "url": "$ORIGIN/auction/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/auction"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/auction/preview.png"
+            }
           ]
         },
         {
           "title": "Outreach Like a $10K/Month Editor (11x System)",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/outreach" },
-            { "label": "Preview", "url": "$ORIGIN/outreach/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/outreach"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/outreach/preview.png"
+            }
           ]
         },
         {
           "title": "Where Video Editing Is Headed in 2027",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/2027" },
-            { "label": "Preview", "url": "$ORIGIN/2027/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/2027"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/2027/preview.png"
+            }
           ]
         },
         {
           "title": "The Real Truth About AI Video Editing",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/aimyths" },
-            { "label": "Preview", "url": "$ORIGIN/aimyths/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/aimyths"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/aimyths/preview.png"
+            }
           ]
         },
         {
           "title": "How Video Editors Are Charging $1,000+/Video",
           "links": [
-            { "label": "Open", "url": "$ORIGIN/charging" },
-            { "label": "Preview", "url": "$ORIGIN/charging/preview.png" }
+            {
+              "label": "Open",
+              "url": "$ORIGIN/charging"
+            },
+            {
+              "label": "Preview",
+              "url": "$ORIGIN/charging/preview.png"
+            }
           ]
         }
       ]
@@ -870,9 +945,9 @@
       "host": "editinghermes.com",
       "matchSubdomains": true,
       "postUrlsBySlug": {
+        "2027": "https://x.com/LavaMelonEdit/status/2135831620858835214",
         "scale": "https://x.com/LavaMelonEdit/status/2137149031868440815",
         "closing": "https://x.com/LavaMelonEdit/status/2136969361558573538",
-        "2027": "https://x.com/LavaMelonEdit/status/2135831620858835214",
         "split": "https://x.com/LavaMelonEdit/status/2136284577270218820",
         "iceberg": "https://x.com/LavaMelonEdit/status/2136193975132344808",
         "backup": "https://x.com/LavaMelonEdit/status/2136103371136176311",
